@@ -148,6 +148,13 @@
   .mapscan { position: absolute; top: 0; bottom: 0; width: 3px; background: rgba(198,40,40,.45); animation: mapscan 4s linear calc(var(--delay, 0s) + .2s) both; }
   @keyframes mapscan { from { left: 0; } to { left: 100%; } }
   .map-label { position: absolute; left: 20px; bottom: 14px; font-size: 26px; color: var(--hit-red); letter-spacing: 2px; }
+  .area { fill: rgba(198,40,40,.16); stroke: none; animation: areaIn 4s ease-out calc(var(--delay, 0s) + .2s) both; }
+  @keyframes areaIn { from { opacity: 0; } to { opacity: 1; } }
+  .bar { fill: rgba(198,40,40,.28); animation: barIn .5s ease-out both; transform-box: fill-box; transform-origin: bottom; }
+  @keyframes barIn { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  .bar.hot { fill: var(--hit-red); }
+  .wire { fill: none; stroke: var(--hit-red); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: draw 4s linear calc(var(--delay, 0s) + .3s) both; }
+  .hot-dot { fill: var(--hit-red); animation: blink 1s steps(2, end) calc(var(--delay, 0s) + 1.4s) infinite; }
 
   .metricrow { display: flex; align-items: center; gap: 30px; padding: 0 34px 28px; }
   .metric { font-size: 140px; line-height: 1; font-weight: 900; color: var(--hit-red); }
@@ -234,6 +241,56 @@
     return n <= 14 ? 66 : Math.max(40, Math.round(66 * 14 / n));
   };
 
+  const lineArt = (a, delay) => {
+    const d = delay;
+    const t = a.line_type || 'curve';
+    if (t === 'gather') {
+      return '<path class="track" d="M120,340 C300,340 380,300 760,90"/>' +
+        '<path class="track" d="M120,120 C300,120 420,110 760,90"/>' +
+        '<path class="track" d="M120,230 C300,230 400,180 760,90"/>' +
+        '<path class="wire" d="M120,340 C300,340 380,300 760,90" style="--delay:' + d + 's"/>' +
+        '<path class="wire" d="M120,230 C300,230 400,180 760,90" style="--delay:' + d + 's"/>' +
+        '<circle class="hot-dot" cx="760" cy="90" r="16" style="--delay:' + d + 's"/>' +
+        '<rect class="lockbox" x="736" y="66" width="48" height="48" style="--delay:' + d + 's"/>';
+    }
+    if (t === 'fund') {
+      return '<path class="track" d="M120,80 C340,80 520,90 760,90"/>' +
+        '<path class="track" d="M120,330 C340,330 520,180 760,90"/>' +
+        '<path class="wire" d="M120,80 C340,80 520,90 760,90" style="--delay:' + d + 's"/>' +
+        '<path class="wire" d="M120,330 C340,330 520,180 760,90" style="--delay:' + d + 's"/>' +
+        '<circle class="pin" cx="120" cy="80" r="10"/>' +
+        '<circle class="pin" cx="120" cy="330" r="10"/>' +
+        '<circle class="hot-dot" cx="760" cy="90" r="16" style="--delay:' + d + 's"/>' +
+        '<rect class="lockbox" x="736" y="66" width="48" height="48" style="--delay:' + d + 's"/>';
+    }
+    if (t === 'spike') {
+      return '<path class="track" d="M120,220 L300,220 L360,220 L400,70 L440,220 L620,220 L880,220"/>' +
+        '<path class="wire" d="M120,220 L300,220 L360,220 L400,70 L440,220 L620,220 L880,220" style="--delay:' + d + 's"/>' +
+        '<circle class="hot-dot" cx="400" cy="70" r="16" style="--delay:' + d + 's"/>' +
+        '<rect class="lockbox" x="376" y="46" width="48" height="48" style="--delay:' + d + 's"/>';
+    }
+    if (t === 'bars') {
+      const vals = a.bars || [30, 55, 42, 78, 60, 88, 70];
+      let s = '<line x1="120" y1="340" x2="880" y2="340" stroke="#b9c0cc" stroke-width="2"/>';
+      vals.forEach(function (v, k) {
+        const h = Math.round(v * 3);
+        const x = 140 + k * 100;
+        s += '<rect class="bar' + (k === vals.length - 1 ? ' hot' : '') + '" x="' + x + '" y="' + (340 - h) + '" width="56" height="' + h + '" style="animation-delay:' + (parseFloat(d) + k * 0.25) + 's"/>';
+      });
+      return s;
+    }
+    if (t === 'area') {
+      return '<path class="area" d="M120,340 C260,340 320,120 460,160 S700,80 880,60 L880,340 Z" style="--delay:' + d + 's"/>' +
+        '<path class="wire" d="M120,340 C260,340 320,120 460,160 S700,80 880,60" style="--delay:' + d + 's"/>' +
+        '<circle class="hot-dot" cx="880" cy="60" r="16" style="--delay:' + d + 's"/>' +
+        '<rect class="lockbox" x="856" y="36" width="48" height="48" style="--delay:' + d + 's"/>';
+    }
+    return '<path class="track" d="' + esc(a.path) + '"/>' +
+      '<path class="track-live" d="' + esc(a.path) + '" style="--delay:' + d + 's"/>' +
+      '<circle class="pin" cx="120" cy="320" r="10"/>' +
+      '<rect class="lockbox" x="736" y="66" width="48" height="48" style="--delay:' + d + 's"/>';
+  };
+
   document.getElementById('lead').textContent = cfg.lead || ('AI监督系列 · 第 ' + cfg.episode + ' 期');
   document.getElementById('titleMain').textContent = cfg.title_main || '';
   document.getElementById('titleHl').textContent = cfg.title_highlight || '';
@@ -290,10 +347,7 @@
         '<div class="map">' +
           '<div class="mapscan" style="--delay:' + delay + 's"></div>' +
           '<svg viewBox="0 0 1000 400" preserveAspectRatio="none">' +
-            '<path class="track" d="' + esc(a.path) + '"/>' +
-            '<path class="track-live" d="' + esc(a.path) + '" style="--delay:' + delay + 's"/>' +
-            '<circle class="pin" cx="120" cy="320" r="10"/>' +
-            '<rect class="lockbox" x="736" y="66" width="48" height="48" style="--delay:' + delay + 's"/>' +
+            lineArt(a, delay) +
           '</svg>' +
           '<div class="map-label">轨迹已固化 · 不可删除</div>' +
         '</div>' +

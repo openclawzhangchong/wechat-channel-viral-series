@@ -98,7 +98,8 @@ pip install websocket-client
 | `alerts[].time` / `rule` | 命中时间、命中规则 |
 | `alerts[].metric` / `unit` | 大数字指标，如 `3` / `次命中` |
 | `alerts[].risk` | 风险等级文案，如 `高危 96%` |
-| `alerts[].path` | 轨迹曲线 SVG path |
+| `alerts[].line_type` | 轨迹图形类型，按异常类型选：`gather`（多点汇聚，饭局/到访）、`fund`（双线汇合，资金代付）、`spike`（突刺折线，单次触发事件）、`bars`（柱状图，需配 `bars` 数值数组）、`area`（面积趋势）。三段必须各不相同，不要都用同一条上扬曲线 |
+| `alerts[].path` | 仅 `line_type` 为默认 `curve` 时需要的 SVG path |
 | `alerts[].others` | 对比用的次要记录（压暗显示），保持焦点唯一 |
 
 ### 2. 生成 HTML 录制页
