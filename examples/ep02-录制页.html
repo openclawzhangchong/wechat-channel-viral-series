@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI监督系列 · 竖屏录制页</title>
+<style>
+  :root {
+    --red: #a11212;
+    --red-dark: #6d0b0b;
+    --gold: #f0c96a;
+    --cream: #fff6e6;
+    --panel: rgba(90, 8, 8, 0.55);
+    --line: rgba(240, 201, 106, 0.35);
+    --paper: #ffffff;
+    --paper-2: #f2f4f7;
+    --paper-line: #d5dae2;
+    --ink: #1a2230;
+    --ink-2: #5a6472;
+    --sys-red: #9e1414;
+    --hit-red: #c62828;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    color: var(--cream);
+  }
+  .stage {
+    position: absolute; top: 50%; left: 50%;
+    width: min(100vw, calc(100vh * 9 / 16));
+    height: min(100vh, calc(100vw * 16 / 9));
+    transform: translate(-50%, -50%);
+    background: var(--red);
+    overflow: hidden;
+  }
+  .red-field {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, var(--red) 0%, var(--red-dark) 100%);
+    pointer-events: none;
+  }
+  .grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: 54px 54px;
+    pointer-events: none;
+  }
+  .rule-top, .rule-bottom { position: absolute; left: 0; right: 0; height: 6px; background: var(--gold); z-index: 5; }
+  .rule-top { top: 0; }
+  .rule-bottom { bottom: 0; }
+  .frame {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 5% 5%;
+    opacity: 0;
+    z-index: 3;
+  }
+  .cover, .scene { animation: frameInOut var(--dur, 6s) linear var(--delay, 0s) forwards; }
+  .final { animation: frameIn 6s linear var(--delay, 24s) forwards; }
+  @keyframes frameInOut {
+    0% { opacity: 0; transform: scale(1.03); }
+    5% { opacity: 1; transform: scale(1); }
+    92% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(.99); }
+  }
+  @keyframes frameIn {
+    0% { opacity: 0; transform: scale(1.04); }
+    8% { opacity: 1; transform: scale(1); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  body.paused * { animation-play-state: paused !important; }
+
+  .brand {
+    position: absolute; top: 42px; left: 0; right: 0;
+    text-align: center; font-size: 32px; letter-spacing: 8px;
+    color: var(--gold); font-weight: 500; z-index: 4;
+    white-space: nowrap;
+    opacity: 0;
+    animation: brandIn 3.5s linear 0s forwards;
+  }
+  .brand::before {
+    content: "★"; display: block; font-size: 26px; line-height: 1;
+    margin-bottom: 10px; letter-spacing: 0;
+  }
+  @keyframes brandIn {
+    0% { opacity: 0; }
+    5% { opacity: 1; }
+    92% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  .eyebrow { font-size: 26px; letter-spacing: 5px; color: var(--gold); margin-bottom: 24px; }
+  .bar { width: 10px; height: 150px; background: var(--gold); margin-right: 26px; flex: none; }
+  .cover-row { display: flex; align-items: stretch; }
+  .title-main { font-size: 92px; line-height: 1.08; font-weight: 900; letter-spacing: 2px; color: var(--cream); white-space: nowrap; }
+  .title-hl { font-size: 104px; line-height: 1.06; font-weight: 900; color: var(--gold); margin-top: 14px; white-space: nowrap; }
+  .title-sub { font-size: 68px; line-height: 1.1; font-weight: 900; margin-top: 12px; white-space: nowrap; }
+  .title-sub u { text-decoration-thickness: 10px; text-underline-offset: 14px; text-decoration-color: var(--gold); }
+  .lead { margin-top: 34px; font-size: 28px; color: rgba(255,246,230,.8); letter-spacing: 3px; white-space: nowrap; }
+
+  .scene { padding: 3% 3.5%; }
+  .dash { border: 3px solid var(--paper-line); background: var(--paper); box-shadow: 0 18px 60px rgba(0,0,0,.28); }
+  .sysbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 30px 34px; border-bottom: 2px solid var(--paper-line);
+  }
+  .sysname { font-size: 44px; color: var(--sys-red); letter-spacing: 3px; font-weight: 500; white-space: nowrap; }
+  .live { display: flex; align-items: center; gap: 14px; font-size: 36px; color: var(--hit-red); white-space: nowrap; }
+  .live-dot { width: 20px; height: 20px; border-radius: 50%; background: var(--hit-red); animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+  .sysmeta { padding: 20px 34px; font-size: 30px; color: var(--ink-2); border-bottom: 2px solid var(--paper-line); white-space: nowrap; }
+
+  .dhead { padding: 52px 34px 32px; }
+  .scene-tag { font-size: 34px; color: var(--hit-red); letter-spacing: 5px; font-weight: 500; }
+  .scene-title { font-size: 66px; line-height: 1.15; font-weight: 900; margin-top: 16px; color: var(--ink); white-space: nowrap; overflow: hidden; }
+  .scene-detail { font-size: 38px; line-height: 1.5; color: var(--ink-2); margin-top: 16px; white-space: nowrap; }
+
+  .list { padding: 0 34px 24px; display: flex; flex-direction: column; gap: 14px; }
+  .row {
+    display: flex; align-items: center; gap: 24px;
+    padding: 22px 24px; border: 2px solid var(--paper-line); background: var(--paper-2);
+    font-size: 38px; color: var(--ink-2);
+  }
+  .row .who { width: 150px; flex: none; color: var(--ink); }
+  .row .tm { width: 160px; flex: none; font-variant-numeric: tabular-nums; }
+  .row .rule { flex: 1; white-space: nowrap; }
+  .row.hit {
+    border: 3px solid var(--hit-red); background: #fff2f0;
+    color: var(--ink); font-weight: 500;
+  }
+  .stamp {
+    flex: none; font-size: 32px; color: #fff;
+    background: var(--hit-red); padding: 8px 20px; letter-spacing: 3px;
+    animation: stampIn .4s steps(3, end) calc(var(--delay, 0s) + 1.2s) both;
+  }
+  @keyframes stampIn { from { transform: scale(2.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .map { position: relative; height: 250px; margin: 0 34px 26px; border: 2px solid var(--paper-line); background: var(--paper-2); overflow: hidden; }
+  .map svg { width: 100%; height: 100%; }
+  .track { fill: none; stroke: #b9c0cc; stroke-width: 3; stroke-dasharray: 8 10; }
+  .track-live { fill: none; stroke: var(--hit-red); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 900; stroke-dashoffset: 900; animation: draw 4s linear calc(var(--delay, 0s) + .4s) both; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .pin { fill: #8b95a5; }
+  .lockbox { fill: none; stroke: var(--hit-red); stroke-width: 6; animation: blink 1s steps(2, end) calc(var(--delay, 0s) + 1.6s) infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  .mapscan { position: absolute; top: 0; bottom: 0; width: 3px; background: rgba(198,40,40,.45); animation: mapscan 4s linear calc(var(--delay, 0s) + .2s) both; }
+  @keyframes mapscan { from { left: 0; } to { left: 100%; } }
+  .map-label { position: absolute; left: 20px; bottom: 14px; font-size: 26px; color: var(--hit-red); letter-spacing: 2px; }
+
+  .metricrow { display: flex; align-items: center; gap: 30px; padding: 0 34px 28px; }
+  .metric { font-size: 140px; line-height: 1; font-weight: 900; color: var(--hit-red); }
+  .unit { font-size: 36px; color: var(--ink-2); margin-top: 10px; white-space: nowrap; }
+  .hint { flex: 1; font-size: 44px; line-height: 1.35; color: var(--ink); }
+
+  .flow { display: flex; align-items: center; gap: 18px; padding: 26px 34px; border-top: 2px solid var(--paper-line); font-size: 34px; }
+  .step { color: #aab2bf; white-space: nowrap; }
+  .step.done { color: var(--ink-2); }
+  .step.now { color: var(--hit-red); font-weight: 500; }
+  .arrow { color: #b9c0cc; }
+  .risk { margin-left: auto; color: var(--hit-red); white-space: nowrap; letter-spacing: 1px; font-weight: 500; }
+
+  .badge-wrap { text-align: center; }
+  .badge-top { font-size: 42px; letter-spacing: 10px; color: var(--gold); white-space: nowrap; }
+  .badge-main { font-size: 108px; font-weight: 900; line-height: 1.1; margin-top: 18px; color: var(--cream); white-space: nowrap; }
+  .badge-no {
+    display: inline-block; margin-top: 30px; padding: 12px 42px;
+    border: 4px solid var(--gold); color: var(--gold); font-size: 74px; font-weight: 900;
+    white-space: nowrap;
+  }
+  .cta { margin-top: 40px; font-size: 30px; color: rgba(255,246,230,.85); letter-spacing: 2px; white-space: nowrap; }
+
+  .watermark {
+    position: absolute; left: 20px; bottom: 20px;
+    font-size: 14px; color: rgba(255,246,230,.55); letter-spacing: 2px;
+    pointer-events: none; z-index: 6;
+  }
+  .helper {
+    position: absolute; right: 18px; top: 92px; z-index: 20;
+    font-size: 16px; color: rgba(255,246,230,.78);
+    background: rgba(0,0,0,.35); padding: 6px 10px; border-radius: 6px;
+    animation: helperOut .5s linear 4s forwards;
+  }
+  .helper.hidden { display: none; }
+  @keyframes helperOut { to { opacity: 0; visibility: hidden; } }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="red-field"></div>
+  <div class="grid"></div>
+  <div class="rule-top"></div>
+  <div class="rule-bottom"></div>
+
+  <div class="brand">智策Ai纪检利器</div>
+
+  <section class="frame cover" id="cover" style="--delay:0s;--dur:3.5s;">
+    <div class="eyebrow" id="lead">AI监督系列 · 第 1 期</div>
+    <div class="cover-row">
+      <div class="bar"></div>
+      <div>
+        <div class="title-main" id="titleMain">一把手注意</div>
+        <div class="title-hl" id="titleHl">3类异常出行轨迹</div>
+        <div class="title-sub"><u id="titleSub">已自动预警</u></div>
+      </div>
+    </div>
+    <div class="lead">系统预警 · 轨迹碰撞 · 自动研判</div>
+  </section>
+
+  <div id="scenes"></div>
+
+  <section class="frame final" id="final" style="--delay:21.5s;">
+    <div class="badge-wrap">
+      <div class="badge-top">AI监督系列</div>
+      <div class="badge-main" id="badgeNo">第 1 期</div>
+      <div class="cta" id="cta">让数据说话，让监督有力</div>
+    </div>
+  </section>
+
+  <div class="watermark">模拟演示 · 非真实案例</div>
+  <div class="helper hidden" id="helper">空格 暂停 / R 重播 / F 全屏 / H 显示或隐藏</div>
+</div>
+
+<script type="application/json" id="episodeData">{"episode": 2, "title_main": "年轻干部注意", "title_highlight": "3类饭局围猎", "title_sub": "已自动预警", "lead": "AI监督系列 · 第 2 期", "cta": "让数据说话，让监督有力", "system_name": "智策Ai纪检利器 · 智能预警平台", "system_meta": "已接入 16 类数据源 · 每 30 秒刷新 · 数据自动留痕", "alerts": [{"tag": "预警 01 / 03", "title": "同一饭局3次出现，均涉及管理服务对象", "detail": "3 次饭局均有管理服务对象在场，不在报备范围", "who": "周**", "time": "20:14", "rule": "同一饭局3次出现", "metric": "3", "unit": "次命中", "hint": "轨迹碰撞：非工作时段饭局聚集", "risk": "高危 95%", "path": "M120,320 C260,300 300,180 460,190 S680,140 760,90", "others": [{"who": "陈**", "time": "18:20", "rule": "公务接待超标预警"}]}, {"tag": "预警 02 / 03", "title": "管理服务对象买单，宴请费用异常", "detail": "宴请费用由管理服务对象代为支付", "who": "吴**", "time": "22:30", "rule": "管理服务对象买单", "metric": "6.8", "unit": "万元代付", "hint": "资金碰撞：管理服务对象代付宴请", "risk": "高危 97%", "path": "M120,320 C220,260 320,300 420,210 S620,120 760,90", "others": [{"who": "李**", "time": "12:05", "rule": "接待费用异常预警"}]}, {"tag": "预警 03 / 03", "title": "酒后违规言论被记录", "detail": "饭局言论被系统记录，涉及违规承诺", "who": "徐**", "time": "19:05", "rule": "酒后违规言论被记录", "metric": "3", "unit": "条留痕", "hint": "语音碰撞：违规言论已留痕", "risk": "高危 90%", "path": "M120,320 C280,340 340,240 500,230 S700,150 760,90", "others": [{"who": "王**", "time": "21:40", "rule": "深夜聚餐预警"}]}]}</script>
+<script>
+(function () {
+  const cfg = JSON.parse(document.getElementById('episodeData').textContent);
+  const stage = document.getElementById('stage');
+  const scenes = document.getElementById('scenes');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const titleSize = t => {
+    const n = String(t || '').length;
+    return n <= 14 ? 66 : Math.max(40, Math.round(66 * 14 / n));
+  };
+
+  document.getElementById('lead').textContent = cfg.lead || ('AI监督系列 · 第 ' + cfg.episode + ' 期');
+  document.getElementById('titleMain').textContent = cfg.title_main || '';
+  document.getElementById('titleHl').textContent = cfg.title_highlight || '';
+  document.getElementById('titleSub').textContent = cfg.title_sub || '';
+  document.getElementById('badgeNo').textContent = '第 ' + cfg.episode + ' 期';
+  document.getElementById('cta').textContent = cfg.cta || '';
+
+  const sysName = cfg.system_name || '智策Ai纪检利器 · 智能预警平台';
+  const sysMeta = cfg.system_meta || '已接入 16 类数据源 · 每 30 秒刷新 · 数据自动留痕';
+  const steps = ['预警命中', '线索登记', '核查中'];
+  const alerts = cfg.alerts || [];
+  const sceneDur = 6;
+  const coverDur = 3.5;
+
+  alerts.forEach((a, i) => {
+    const delay = (coverDur + i * sceneDur).toFixed(1);
+    const sec = document.createElement('section');
+    sec.className = 'frame scene';
+    sec.style.setProperty('--delay', delay + 's');
+    sec.style.setProperty('--dur', sceneDur + 's');
+
+    const others = a.others || [];
+    let rowsHtml = '';
+    others.forEach(function (o) {
+      rowsHtml += '<div class="row"><span class="who">' + esc(o.who) + '</span>' +
+        '<span class="tm">' + esc(o.time) + '</span>' +
+        '<span class="rule">' + esc(o.rule) + '</span></div>';
+    });
+    rowsHtml += '<div class="row hit"><span class="who">' + esc(a.who) + '</span>' +
+      '<span class="tm">' + esc(a.time) + '</span>' +
+      '<span class="rule">' + esc(a.rule) + '</span>' +
+      '<span class="stamp" style="--delay:' + delay + 's">命中</span></div>';
+    if (others.length === 1) {
+      rowsHtml += '<div class="row"><span class="who">陈**</span>' +
+        '<span class="tm">09:28</span><span class="rule">公务接待超标预警</span></div>';
+    }
+
+    let flowHtml = '';
+    steps.forEach(function (s, si) {
+      const cls = si < i ? 'done' : (si === i ? 'now' : '');
+      flowHtml += '<span class="step ' + cls + '">' + esc(s) + '</span>';
+      if (si < steps.length - 1) flowHtml += '<span class="arrow">›</span>';
+    });
+
+    sec.innerHTML =
+      '<div class="dash">' +
+        '<div class="sysbar"><span class="sysname">' + esc(sysName) + '</span>' +
+          '<span class="live"><i class="live-dot"></i>实时监测</span></div>' +
+        '<div class="sysmeta">' + esc(sysMeta) + '</div>' +
+        '<div class="dhead"><div class="scene-tag">' + esc(a.tag) + '</div>' +
+          '<div class="scene-title" style="font-size:' + titleSize(a.title) + 'px">' + esc(a.title) + '</div>' +
+          '<div class="scene-detail">' + esc(a.detail) + '</div></div>' +
+        '<div class="list">' + rowsHtml + '</div>' +
+        '<div class="map">' +
+          '<div class="mapscan" style="--delay:' + delay + 's"></div>' +
+          '<svg viewBox="0 0 1000 400" preserveAspectRatio="none">' +
+            '<path class="track" d="' + esc(a.path) + '"/>' +
+            '<path class="track-live" d="' + esc(a.path) + '" style="--delay:' + delay + 's"/>' +
+            '<circle class="pin" cx="120" cy="320" r="10"/>' +
+            '<rect class="lockbox" x="736" y="66" width="48" height="48" style="--delay:' + delay + 's"/>' +
+          '</svg>' +
+          '<div class="map-label">轨迹已固化 · 不可删除</div>' +
+        '</div>' +
+        '<div class="metricrow"><div><div class="metric">' + esc(a.metric) + '</div>' +
+          '<div class="unit">' + esc(a.unit) + '</div></div>' +
+          '<div class="hint">' + esc(a.hint) + '</div></div>' +
+        '<div class="flow">' + flowHtml +
+          '<span class="risk">' + esc(a.risk || '高危 96%') + '</span></div>' +
+      '</div>';
+    scenes.appendChild(sec);
+  });
+
+  const finalDelay = (coverDur + alerts.length * sceneDur).toFixed(1);
+  document.getElementById('final').style.setProperty('--delay', finalDelay + 's');
+  const total = coverDur + alerts.length * sceneDur + 6;
+  stage.style.setProperty('--total', total + 's');
+
+  const helper = document.getElementById('helper');
+  document.addEventListener('keydown', e => {
+    if (e.code === 'Space') { e.preventDefault(); document.body.classList.toggle('paused'); }
+    if (e.key === 'r' || e.key === 'R') { location.reload(); }
+    if (e.key === 'f' || e.key === 'F') { if (!document.fullscreenElement) stage.requestFullscreen(); else document.exitFullscreen(); }
+    if (e.key === 'h' || e.key === 'H') { helper.classList.toggle('hidden'); }
+  });
+})();
+</script>
+</body>
+</html>

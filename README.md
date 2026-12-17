@@ -10,9 +10,10 @@
 
 ![后台预警页示例](examples/frames/后台预警页-示例.png)
 
-- 成片范例：[examples/ep01-成片.mp4](examples/ep01-成片.mp4)
-- 录制页范例：[examples/ep01-录制页.html](examples/ep01-录制页.html)（浏览器打开即可预览动画）
-- 配置范例：[examples/ep01-配置.json](examples/ep01-配置.json)
+- 第 1 期（已发布，44.5万播放 / 7630转发）——一把手注意：这3类异常出行轨迹已自动预警
+  - 成片：[examples/ep01-成片.mp4](examples/ep01-成片.mp4) · 录制页：[examples/ep01-录制页.html](examples/ep01-录制页.html) · 配置：[examples/ep01-配置.json](examples/ep01-配置.json)
+- 第 2 期——年轻干部注意：这3类饭局围猎已自动预警
+  - 成片：[examples/ep02-成片.mp4](examples/ep02-成片.mp4) · 录制页：[examples/ep02-录制页.html](examples/ep02-录制页.html) · 配置：[examples/ep02-配置.json](examples/ep02-配置.json)
 
 ## 核心思路
 

@@ -114,7 +114,7 @@
 
   .dhead { padding: 52px 34px 32px; }
   .scene-tag { font-size: 34px; color: var(--hit-red); letter-spacing: 5px; font-weight: 500; }
-  .scene-title { font-size: 66px; line-height: 1.15; font-weight: 900; margin-top: 16px; color: var(--ink); white-space: nowrap; }
+  .scene-title { font-size: 66px; line-height: 1.15; font-weight: 900; margin-top: 16px; color: var(--ink); white-space: nowrap; overflow: hidden; }
   .scene-detail { font-size: 38px; line-height: 1.5; color: var(--ink-2); margin-top: 16px; white-space: nowrap; }
 
   .list { padding: 0 34px 24px; display: flex; flex-direction: column; gap: 14px; }
@@ -229,6 +229,10 @@
   const stage = document.getElementById('stage');
   const scenes = document.getElementById('scenes');
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const titleSize = t => {
+    const n = String(t || '').length;
+    return n <= 14 ? 66 : Math.max(40, Math.round(66 * 14 / n));
+  };
 
   document.getElementById('lead').textContent = cfg.lead || ('AI监督系列 · 第 ' + cfg.episode + ' 期');
   document.getElementById('titleMain').textContent = cfg.title_main || '';
@@ -280,7 +284,7 @@
           '<span class="live"><i class="live-dot"></i>实时监测</span></div>' +
         '<div class="sysmeta">' + esc(sysMeta) + '</div>' +
         '<div class="dhead"><div class="scene-tag">' + esc(a.tag) + '</div>' +
-          '<div class="scene-title">' + esc(a.title) + '</div>' +
+          '<div class="scene-title" style="font-size:' + titleSize(a.title) + 'px">' + esc(a.title) + '</div>' +
           '<div class="scene-detail">' + esc(a.detail) + '</div></div>' +
         '<div class="list">' + rowsHtml + '</div>' +
         '<div class="map">' +
