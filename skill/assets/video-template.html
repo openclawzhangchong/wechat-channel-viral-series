@@ -57,8 +57,14 @@
     opacity: 0;
     z-index: 3;
   }
-  .cover, .scene { animation: frameInOut var(--dur, 6s) linear var(--delay, 0s) forwards; }
+  .cover { animation: coverHold var(--dur, 3.5s) linear var(--delay, 0s) forwards; }
+  .scene { animation: frameInOut var(--dur, 6s) linear var(--delay, 0s) forwards; }
   .final { animation: frameIn 6s linear var(--delay, 24s) forwards; }
+  @keyframes coverHold {
+    0% { opacity: 1; transform: scale(1); }
+    92% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(.99); }
+  }
   @keyframes frameInOut {
     0% { opacity: 0; transform: scale(1.03); }
     5% { opacity: 1; transform: scale(1); }
@@ -77,16 +83,14 @@
     text-align: center; font-size: 32px; letter-spacing: 8px;
     color: var(--gold); font-weight: 500; z-index: 4;
     white-space: nowrap;
-    opacity: 0;
-    animation: brandIn 3.5s linear 0s forwards;
+    animation: brandHold 3.5s linear 0s forwards;
   }
   .brand::before {
     content: "★"; display: block; font-size: 26px; line-height: 1;
     margin-bottom: 10px; letter-spacing: 0;
   }
-  @keyframes brandIn {
-    0% { opacity: 0; }
-    5% { opacity: 1; }
+  @keyframes brandHold {
+    0% { opacity: 1; }
     92% { opacity: 1; }
     100% { opacity: 0; }
   }
@@ -94,9 +98,9 @@
   .eyebrow { font-size: 26px; letter-spacing: 5px; color: var(--gold); margin-bottom: 24px; }
   .bar { width: 10px; height: 150px; background: var(--gold); margin-right: 26px; flex: none; }
   .cover-row { display: flex; align-items: stretch; }
-  .title-main { font-size: 92px; line-height: 1.08; font-weight: 900; letter-spacing: 2px; color: var(--cream); white-space: nowrap; }
-  .title-hl { font-size: 104px; line-height: 1.06; font-weight: 900; color: var(--gold); margin-top: 14px; white-space: nowrap; }
-  .title-sub { font-size: 68px; line-height: 1.1; font-weight: 900; margin-top: 12px; white-space: nowrap; }
+  .title-main { font-size: 112px; line-height: 1.08; font-weight: 900; letter-spacing: 2px; color: var(--cream); white-space: nowrap; }
+  .title-hl { font-size: 118px; line-height: 1.06; font-weight: 900; color: var(--gold); margin-top: 14px; white-space: nowrap; }
+  .title-sub { font-size: 84px; line-height: 1.1; font-weight: 900; margin-top: 12px; white-space: nowrap; }
   .title-sub u { text-decoration-thickness: 10px; text-underline-offset: 14px; text-decoration-color: var(--gold); }
   .lead { margin-top: 34px; font-size: 28px; color: rgba(255,246,230,.8); letter-spacing: 3px; white-space: nowrap; }
 
