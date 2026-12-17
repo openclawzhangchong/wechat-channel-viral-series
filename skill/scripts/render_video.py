@@ -128,10 +128,18 @@ def main():
         print("html not found: " + str(html_path), file=sys.stderr)
         return 1
 
-    # Duration: read the config JSON embedded in the HTML.
+    # Duration: prefer the total the page computed and exposed on <body data-total>.
     duration = args.duration
+    raw = html_path.read_text(encoding="utf-8")
     if duration is None:
-        raw = html_path.read_text(encoding="utf-8")
+        import re
+        m = re.search(r'data-total="([0-9.]+)"', raw)
+        if m:
+            try:
+                duration = float(m.group(1))
+            except Exception:
+                pass
+    if duration is None:
         start = raw.find('<script type="application/json" id="episodeData">')
         if start >= 0:
             start = raw.find('>', start) + 1
@@ -140,6 +148,8 @@ def main():
                 cfg = json.loads(raw[start:end])
                 alerts = cfg.get("alerts") or []
                 duration = 3.5 + len(alerts) * 6 + 6
+                if cfg.get("verdict"):
+                    duration += 8
             except Exception:
                 pass
     if not duration:

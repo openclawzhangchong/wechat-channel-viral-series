@@ -156,6 +156,48 @@
   .wire { fill: none; stroke: var(--hit-red); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: draw 4s linear calc(var(--delay, 0s) + .3s) both; }
   .hot-dot { fill: var(--hit-red); animation: blink 1s steps(2, end) calc(var(--delay, 0s) + 1.4s) infinite; }
 
+  .verdict { animation: frameInOut var(--dur, 8s) linear var(--delay, 0s) forwards; }
+  .overlay { position: absolute; inset: 0; background: rgba(20,2,2,.55); z-index: 8; }
+  .modal {
+    position: absolute; left: 6%; right: 6%; top: 50%; z-index: 9;
+    transform: translateY(-50%);
+    background: var(--paper); border: 4px solid var(--hit-red);
+    box-shadow: 0 24px 80px rgba(0,0,0,.4);
+    animation: modalPop .5s cubic-bezier(.2,1.4,.4,1) calc(var(--delay, 0s) + .4s) both;
+  }
+  @keyframes modalPop { from { opacity: 0; transform: translateY(-50%) scale(.82); } to { opacity: 1; transform: translateY(-50%) scale(1); } }
+  .modal-head {
+    background: var(--hit-red); color: #fff; padding: 22px 30px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .modal-icon {
+    width: 44px; height: 44px; flex: none; border-radius: 50%;
+    background: #fff; color: var(--hit-red);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 34px; font-weight: 900; line-height: 1;
+  }
+  .modal-head-txt { font-size: 40px; font-weight: 500; letter-spacing: 4px; }
+  .modal-body { padding: 30px 32px 34px; }
+  .modal-sub { font-size: 28px; color: var(--ink-2); }
+  .modal-who { font-size: 60px; font-weight: 900; color: var(--ink); margin: 8px 0 20px; }
+  .modal-lines { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+  .modal-line {
+    display: flex; align-items: center; gap: 14px;
+    font-size: 30px; color: var(--ink); padding: 12px 18px;
+    background: var(--paper-2); border-left: 6px solid var(--hit-red);
+  }
+  .modal-line .no { color: var(--hit-red); font-weight: 900; }
+  .modal-verdict {
+    display: flex; align-items: center; justify-content: space-between;
+    border-top: 3px solid var(--paper-line); padding-top: 22px;
+  }
+  .modal-risk { font-size: 30px; color: var(--ink-2); }
+  .modal-risk b { font-size: 72px; color: var(--hit-red); font-weight: 900; }
+  .modal-badge {
+    background: var(--hit-red); color: #fff; font-size: 36px; font-weight: 900;
+    padding: 14px 30px; letter-spacing: 4px;
+  }
+
   .metricrow { display: flex; align-items: center; gap: 30px; padding: 0 34px 28px; }
   .metric { font-size: 140px; line-height: 1; font-weight: 900; color: var(--hit-red); }
   .unit { font-size: 36px; color: var(--ink-2); margin-top: 10px; white-space: nowrap; }
@@ -193,7 +235,7 @@
   @keyframes helperOut { to { opacity: 0; visibility: hidden; } }
 </style>
 </head>
-<body>
+<body data-total="35.5">
 <div class="stage" id="stage">
   <div class="red-field"></div>
   <div class="grid"></div>
@@ -229,7 +271,7 @@
   <div class="helper hidden" id="helper">空格 暂停 / R 重播 / F 全屏 / H 显示或隐藏</div>
 </div>
 
-<script type="application/json" id="episodeData">{"episode": 2, "title_main": "年轻干部注意", "title_highlight": "3类饭局围猎", "title_sub": "已自动预警", "lead": "AI监督系列 · 第 2 期", "cta": "让数据说话，让监督有力", "system_name": "智策Ai纪检利器 · 智能预警平台", "system_meta": "已接入 16 类数据源 · 每 30 秒刷新 · 数据自动留痕", "alerts": [{"tag": "预警 01 / 03", "title": "同一饭局3次出现，均涉及管理服务对象", "detail": "3 次饭局均有管理服务对象在场，不在报备范围", "who": "周**", "time": "20:14", "rule": "同一饭局3次出现", "metric": "3", "unit": "次命中", "hint": "轨迹碰撞：非工作时段饭局聚集", "risk": "高危 95%", "line_type": "gather", "path": "M120,320 C260,300 300,180 460,190 S680,140 760,90", "others": [{"who": "陈**", "time": "18:20", "rule": "公务接待超标预警"}]}, {"tag": "预警 02 / 03", "title": "管理服务对象买单，宴请费用异常", "detail": "宴请费用由管理服务对象代为支付", "who": "吴**", "time": "22:30", "rule": "管理服务对象买单", "metric": "6.8", "unit": "万元代付", "hint": "资金碰撞：管理服务对象代付宴请", "risk": "高危 97%", "line_type": "fund", "path": "M120,320 C220,260 320,300 420,210 S620,120 760,90", "others": [{"who": "李**", "time": "12:05", "rule": "接待费用异常预警"}]}, {"tag": "预警 03 / 03", "title": "酒后违规言论被记录", "detail": "饭局言论被系统记录，涉及违规承诺", "who": "徐**", "time": "19:05", "rule": "酒后违规言论被记录", "metric": "3", "unit": "条留痕", "hint": "语音碰撞：违规言论已留痕", "risk": "高危 90%", "line_type": "spike", "path": "M120,320 C280,340 340,240 500,230 S700,150 760,90", "others": [{"who": "王**", "time": "21:40", "rule": "深夜聚餐预警"}]}]}</script>
+<script type="application/json" id="episodeData">{"episode": 2, "title_main": "年轻干部注意", "title_highlight": "3类饭局围猎", "title_sub": "已自动预警", "lead": "AI监督系列 · 第 2 期", "cta": "让数据说话，让监督有力", "system_name": "智策Ai纪检利器 · 智能预警平台", "system_meta": "已接入 16 类数据源 · 每 30 秒刷新 · 数据自动留痕", "verdict": {"who": "徐**", "lines": ["同一饭局 3 次出现，涉及管理服务对象", "管理服务对象代付宴请 6.8 万元", "酒后违规言论被记录 3 条"], "score": "98"}, "alerts": [{"tag": "预警 01 / 03", "title": "同一饭局3次出现，均涉及管理服务对象", "detail": "3 次饭局均有管理服务对象在场，不在报备范围", "who": "周**", "time": "20:14", "rule": "同一饭局3次出现", "metric": "3", "unit": "次命中", "hint": "轨迹碰撞：非工作时段饭局聚集", "risk": "高危 95%", "line_type": "gather", "path": "M120,320 C260,300 300,180 460,190 S680,140 760,90", "others": [{"who": "陈**", "time": "18:20", "rule": "公务接待超标预警"}]}, {"tag": "预警 02 / 03", "title": "管理服务对象买单，宴请费用异常", "detail": "宴请费用由管理服务对象代为支付", "who": "吴**", "time": "22:30", "rule": "管理服务对象买单", "metric": "6.8", "unit": "万元代付", "hint": "资金碰撞：管理服务对象代付宴请", "risk": "高危 97%", "line_type": "fund", "path": "M120,320 C220,260 320,300 420,210 S620,120 760,90", "others": [{"who": "李**", "time": "12:05", "rule": "接待费用异常预警"}]}, {"tag": "预警 03 / 03", "title": "酒后违规言论被记录", "detail": "饭局言论被系统记录，涉及违规承诺", "who": "徐**", "time": "19:05", "rule": "酒后违规言论被记录", "metric": "3", "unit": "条留痕", "hint": "语音碰撞：违规言论已留痕", "risk": "高危 90%", "line_type": "spike", "path": "M120,320 C280,340 340,240 500,230 S700,150 760,90", "others": [{"who": "王**", "time": "21:40", "rule": "深夜聚餐预警"}]}]}</script>
 <script>
 (function () {
   const cfg = JSON.parse(document.getElementById('episodeData').textContent);
@@ -360,10 +402,42 @@
     scenes.appendChild(sec);
   });
 
-  const finalDelay = (coverDur + alerts.length * sceneDur).toFixed(1);
+  const verdictDur = 8;
+  let afterScenes = coverDur + alerts.length * sceneDur;
+
+  if (cfg.verdict) {
+    const v = cfg.verdict;
+    const vd = afterScenes.toFixed(1);
+    const vsec = document.createElement('section');
+    vsec.className = 'frame verdict';
+    vsec.style.setProperty('--delay', vd + 's');
+    vsec.style.setProperty('--dur', verdictDur + 's');
+    vsec.innerHTML =
+      '<div class="overlay"></div>' +
+      '<div class="modal" style="--delay:' + vd + 's">' +
+        '<div class="modal-head"><span class="modal-icon">!</span>' +
+          '<span class="modal-head-txt">综合研判 · 高危预警</span></div>' +
+        '<div class="modal-body">' +
+          '<div class="modal-sub">经综合研判，该干部同时命中以下 3 类异常：</div>' +
+          '<div class="modal-who">' + esc(v.who) + '</div>' +
+          '<div class="modal-lines">' +
+            (v.lines || []).map(function (ln, k) {
+              return '<div class="modal-line"><span class="no">' + (k + 1) + '</span>' + esc(ln) + '</div>';
+            }).join('') +
+          '</div>' +
+          '<div class="modal-verdict"><div class="modal-risk">综合风险 <b>' + esc(v.score) + '</b>%</div>' +
+            '<div class="modal-badge">判定为高危</div></div>' +
+        '</div>' +
+      '</div>';
+    scenes.appendChild(vsec);
+    afterScenes += verdictDur;
+  }
+
+  const finalDelay = afterScenes.toFixed(1);
   document.getElementById('final').style.setProperty('--delay', finalDelay + 's');
-  const total = coverDur + alerts.length * sceneDur + 6;
+  const total = afterScenes + 6;
   stage.style.setProperty('--total', total + 's');
+  document.body.setAttribute('data-total', String(total));
 
   const helper = document.getElementById('helper');
   document.addEventListener('keydown', e => {

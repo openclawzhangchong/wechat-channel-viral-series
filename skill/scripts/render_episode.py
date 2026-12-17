@@ -29,6 +29,8 @@ def render(cfg: dict) -> str:
         "__EPISODE__": html.escape(str(episode)),
         "__ALERTS_JSON__": json.dumps(cfg, ensure_ascii=False).replace("</", "<\\/"),
     }
+    total = 3.5 + len(cfg.get("alerts") or []) * 6 + (8 if cfg.get("verdict") else 0) + 6
+    text = text.replace("<body>", '<body data-total="%s">' % total)
     for key, value in values.items():
         text = text.replace(key, value)
     return text

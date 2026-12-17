@@ -156,6 +156,48 @@
   .wire { fill: none; stroke: var(--hit-red); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: draw 4s linear calc(var(--delay, 0s) + .3s) both; }
   .hot-dot { fill: var(--hit-red); animation: blink 1s steps(2, end) calc(var(--delay, 0s) + 1.4s) infinite; }
 
+  .verdict { animation: frameInOut var(--dur, 8s) linear var(--delay, 0s) forwards; }
+  .overlay { position: absolute; inset: 0; background: rgba(20,2,2,.55); z-index: 8; }
+  .modal {
+    position: absolute; left: 6%; right: 6%; top: 50%; z-index: 9;
+    transform: translateY(-50%);
+    background: var(--paper); border: 4px solid var(--hit-red);
+    box-shadow: 0 24px 80px rgba(0,0,0,.4);
+    animation: modalPop .5s cubic-bezier(.2,1.4,.4,1) calc(var(--delay, 0s) + .4s) both;
+  }
+  @keyframes modalPop { from { opacity: 0; transform: translateY(-50%) scale(.82); } to { opacity: 1; transform: translateY(-50%) scale(1); } }
+  .modal-head {
+    background: var(--hit-red); color: #fff; padding: 22px 30px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .modal-icon {
+    width: 44px; height: 44px; flex: none; border-radius: 50%;
+    background: #fff; color: var(--hit-red);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 34px; font-weight: 900; line-height: 1;
+  }
+  .modal-head-txt { font-size: 40px; font-weight: 500; letter-spacing: 4px; }
+  .modal-body { padding: 30px 32px 34px; }
+  .modal-sub { font-size: 28px; color: var(--ink-2); }
+  .modal-who { font-size: 60px; font-weight: 900; color: var(--ink); margin: 8px 0 20px; }
+  .modal-lines { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+  .modal-line {
+    display: flex; align-items: center; gap: 14px;
+    font-size: 30px; color: var(--ink); padding: 12px 18px;
+    background: var(--paper-2); border-left: 6px solid var(--hit-red);
+  }
+  .modal-line .no { color: var(--hit-red); font-weight: 900; }
+  .modal-verdict {
+    display: flex; align-items: center; justify-content: space-between;
+    border-top: 3px solid var(--paper-line); padding-top: 22px;
+  }
+  .modal-risk { font-size: 30px; color: var(--ink-2); }
+  .modal-risk b { font-size: 72px; color: var(--hit-red); font-weight: 900; }
+  .modal-badge {
+    background: var(--hit-red); color: #fff; font-size: 36px; font-weight: 900;
+    padding: 14px 30px; letter-spacing: 4px;
+  }
+
   .metricrow { display: flex; align-items: center; gap: 30px; padding: 0 34px 28px; }
   .metric { font-size: 140px; line-height: 1; font-weight: 900; color: var(--hit-red); }
   .unit { font-size: 36px; color: var(--ink-2); margin-top: 10px; white-space: nowrap; }
@@ -360,10 +402,42 @@
     scenes.appendChild(sec);
   });
 
-  const finalDelay = (coverDur + alerts.length * sceneDur).toFixed(1);
+  const verdictDur = 8;
+  let afterScenes = coverDur + alerts.length * sceneDur;
+
+  if (cfg.verdict) {
+    const v = cfg.verdict;
+    const vd = afterScenes.toFixed(1);
+    const vsec = document.createElement('section');
+    vsec.className = 'frame verdict';
+    vsec.style.setProperty('--delay', vd + 's');
+    vsec.style.setProperty('--dur', verdictDur + 's');
+    vsec.innerHTML =
+      '<div class="overlay"></div>' +
+      '<div class="modal" style="--delay:' + vd + 's">' +
+        '<div class="modal-head"><span class="modal-icon">!</span>' +
+          '<span class="modal-head-txt">综合研判 · 高危预警</span></div>' +
+        '<div class="modal-body">' +
+          '<div class="modal-sub">经综合研判，该干部同时命中以下 3 类异常：</div>' +
+          '<div class="modal-who">' + esc(v.who) + '</div>' +
+          '<div class="modal-lines">' +
+            (v.lines || []).map(function (ln, k) {
+              return '<div class="modal-line"><span class="no">' + (k + 1) + '</span>' + esc(ln) + '</div>';
+            }).join('') +
+          '</div>' +
+          '<div class="modal-verdict"><div class="modal-risk">综合风险 <b>' + esc(v.score) + '</b>%</div>' +
+            '<div class="modal-badge">判定为高危</div></div>' +
+        '</div>' +
+      '</div>';
+    scenes.appendChild(vsec);
+    afterScenes += verdictDur;
+  }
+
+  const finalDelay = afterScenes.toFixed(1);
   document.getElementById('final').style.setProperty('--delay', finalDelay + 's');
-  const total = coverDur + alerts.length * sceneDur + 6;
+  const total = afterScenes + 6;
   stage.style.setProperty('--total', total + 's');
+  document.body.setAttribute('data-total', String(total));
 
   const helper = document.getElementById('helper');
   document.addEventListener('keydown', e => {
