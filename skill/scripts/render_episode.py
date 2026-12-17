@@ -36,10 +36,50 @@ def render(cfg: dict) -> str:
     return text
 
 
+def caption_text(cfg: dict) -> str:
+    episode = int(cfg["episode"])
+    post = cfg.get("post") or {}
+    title = post.get("title") or (
+        str(cfg.get("title_highlight", "")) + "已自动预警。转给需要的人。"
+    )
+    alts = post.get("alt_titles") or []
+    tags = post.get("hashtags") or ["#AI反腐利器", "#纪检监督", "#廉政警示"]
+    tag_line = " ".join(tags)
+    lines = [
+        "# AI监督系列 第 %d 期 · 发布文案" % episode,
+        "",
+        "## 标题（主推）",
+        "",
+        title,
+        "",
+    ]
+    if alts:
+        lines += ["## 标题（备选）", ""]
+        for i, t in enumerate(alts, 1):
+            lines.append("%d. %s" % (i, t))
+        lines.append("")
+    lines += [
+        "## 话题标签",
+        "",
+        tag_line,
+        "",
+        "## 可直接粘贴的发布正文",
+        "",
+        "```",
+        title,
+        tag_line,
+        "```",
+        "",
+    ]
+    return "\n".join(lines)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", required=True, help="path to episode JSON config")
     parser.add_argument("--output", required=True, help="path to output HTML file")
+    parser.add_argument("--caption", default=None,
+                        help="path to output caption markdown (default: alongside HTML)")
     args = parser.parse_args()
 
     try:
@@ -48,6 +88,10 @@ def main() -> int:
         out = pathlib.Path(args.output)
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(rendered, encoding="utf-8")
+
+        caption_path = pathlib.Path(args.caption) if args.caption else out.with_name("ep%02d-发布文案.md" % int(cfg["episode"]))
+        caption_path.parent.mkdir(parents=True, exist_ok=True)
+        caption_path.write_text(caption_text(cfg), encoding="utf-8")
     except Exception as exc:
         print("render failed: " + str(exc), file=sys.stderr)
         return 1
