@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>廉政预警 · 查账追踪</title>
+<style>
+:root{
+  --red:#a11212;--red-dark:#6d0b0b;--gold:#f0c96a;--cream:#fff6e6;
+  --paper:#ffffff;--paper-2:#f3f5f8;--line:#d8dee8;--ink:#1a2230;--ink-2:#5a6472;
+  --sys-red:#9e1414;--hit:#c62828;--ok:#1f7a4d;--gold-2:#e8b84b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+body{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;color:var(--cream)}
+.stage{position:absolute;top:50%;left:50%;width:min(100vw,calc(100vh*9/16));height:min(100vh,calc(100vw*16/9));
+  transform:translate(-50%,-50%);background:var(--red);overflow:hidden}
+.red-field{position:absolute;inset:0;background:linear-gradient(180deg,var(--red) 0%,var(--red-dark) 100%)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:54px 54px}
+.rule-t,.rule-b{position:absolute;left:0;right:0;height:6px;background:var(--gold);z-index:9}
+.rule-t{top:0}.rule-b{bottom:0}
+.frame{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:3.5% 5%;
+  opacity:0;z-index:3;animation:frameIO var(--dur) linear var(--delay) both}
+@keyframes frameIO{0%{opacity:0;transform:scale(1.02)}4%{opacity:1;transform:scale(1)}94%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.99)}}
+body.paused *{animation-play-state:paused!important}
+
+/* 封面 */
+.brand{position:absolute;top:40px;left:0;right:0;text-align:center;font-size:30px;letter-spacing:8px;color:var(--gold);z-index:4;
+  animation:covHold var(--cov-dur) linear 0s both}
+.brand::before{content:"★";display:block;font-size:24px;margin-bottom:8px}
+@keyframes covHold{0%{opacity:1}92%{opacity:1}100%{opacity:0}}
+.cover{animation:covHold var(--cov-dur) linear 0s both}
+.eye.five{margin-bottom:26px;font-size:26px;letter-spacing:5px;color:var(--gold);margin-top:4px}
+.c-row{display:flex;align-items:stretch}
+.c-bar{width:10px;background:var(--gold);margin-right:24px;flex:none}
+.cl{font-weight:900;line-height:1.08;white-space:nowrap;letter-spacing:2px}
+.cl.gold{color:var(--gold)}.cl.white{color:var(--cream)}
+.cl.dim{color:rgba(255,246,230,.78);font-weight:600;letter-spacing:4px}
+.cl.u u{text-decoration-thickness:8px;text-underline-offset:12px;text-decoration-color:var(--gold)}
+.cl.mixed{display:flex;align-items:baseline;gap:18px}
+.cp{font-weight:900;line-height:1.08;white-space:nowrap;letter-spacing:2px}
+.cp.gold{color:var(--gold)}.cp.white{color:var(--cream)}
+.cp.dim{color:rgba(255,246,230,.78);font-weight:600;letter-spacing:4px}
+
+/* 追踪进度条（贯穿全程的侦查叙事） */
+.trace-steps{display:flex;align-items:flex-start;justify-content:space-between;margin:0 4px 30px;
+  animation:sIn .5s ease-out calc(var(--delay) + .02s * var(--s)) both}
+.ts{width:15%;text-align:center;position:relative;z-index:2}
+.ts-dot{width:52px;height:52px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;
+  font-size:30px;font-weight:900;border:4px solid rgba(255,246,230,.35);color:rgba(255,246,230,.6);background:var(--red-dark)}
+.ts-label{font-size:22px;letter-spacing:1px;color:rgba(255,246,230,.6)}
+.ts.now .ts-dot{border-color:var(--gold);color:var(--red-dark);background:var(--gold);
+  box-shadow:0 0 0 8px rgba(240,201,106,.25);transform:scale(1.12)}
+.ts.now .ts-label{color:var(--gold);font-weight:900}
+.ts.done .ts-dot{border-color:var(--ok);background:var(--ok);color:#fff}
+.ts.done .ts-label{color:rgba(255,246,230,.85)}
+.ts-line{height:4px;background:rgba(255,246,230,.25);flex:1;margin-top:24px}
+.ts-line.done{background:var(--ok)}
+
+/* 场景通用 */
+.scene-in{width:100%}
+.s-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;
+  animation:sIn .6s ease-out calc(var(--delay) + .05s * var(--s)) both}
+.s-sys{font-size:25px;color:rgba(255,246,230,.85);letter-spacing:2px}
+.s-no{font-size:42px;font-weight:900;color:var(--gold)}.s-no span{font-size:22px;color:rgba(255,246,230,.6)}
+.s-sub{font-size:31px;color:var(--gold-2);letter-spacing:3px;margin-bottom:6px;
+  animation:sIn .6s ease-out calc(var(--delay) + .18s * var(--s)) both}
+.s-title{font-size:56px;font-weight:900;line-height:1.2;letter-spacing:1px;margin-bottom:18px;
+  animation:sIn .6s ease-out calc(var(--delay) + .3s * var(--s)) both}
+@keyframes sIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+.dash{background:var(--paper);border:3px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.3);color:var(--ink);
+  animation:dIn .55s ease-out calc(var(--delay) + .45s * var(--s)) both}
+@keyframes dIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+.d-bar{display:flex;align-items:center;justify-content:space-between;padding:16px 28px;border-bottom:2px solid var(--line);
+  font-size:23px;color:var(--ink-2)}
+.d-live{color:var(--hit);font-weight:700}.d-live i{display:inline-block;width:15px;height:15px;border-radius:50%;background:var(--hit);margin-right:10px;
+  animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.d-body{padding:26px 28px 22px;min-height:660px;display:flex;align-items:center}
+.d-finding{display:flex;align-items:center;gap:18px;padding:22px 28px;background:#fff4f4;border-top:3px solid var(--hit);
+  font-size:31px;font-weight:800;color:var(--ink);animation:sIn .5s ease-out calc(var(--delay) + 2.55s * var(--s)) both}
+.f-flag{background:var(--hit);color:#fff;font-size:25px;padding:8px 18px;letter-spacing:3px;flex:none}
+.viz{width:100%}
+
+/* 页1 凭证扫描 */
+.scan-field{position:relative;padding:8px 4px}
+.scan-beam{position:absolute;left:0;right:0;height:6px;top:0;z-index:3;
+  background:linear-gradient(90deg,transparent,var(--hit),transparent);box-shadow:0 0 26px var(--hit);
+  animation:scanMove 1.5s linear calc(var(--delay) + .5s * var(--s)) both}
+@keyframes scanMove{0%{top:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{top:100%;opacity:0}}
+.v-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.v-card{background:var(--paper-2);border:2px solid var(--line);border-radius:5px;height:104px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  animation:cardIn .35s ease-out calc(var(--delay) + var(--d) * var(--s)) both}
+.v-no{font-size:20px;color:var(--ink-2)}
+.v-amt{font-size:28px;font-weight:800;color:var(--ink);margin-top:6px}
+.v-card.hot{border-color:var(--hit);background:#fdecec;
+  animation:hotPop .5s ease-out calc(var(--delay) + 1.45s * var(--s)) both}
+.v-card.hot .v-amt{color:var(--hit);font-size:30px}
+@keyframes cardIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+@keyframes hotPop{0%{opacity:0;transform:scale(.8)}60%{transform:scale(1.14)}100%{opacity:1;transform:scale(1)}}
+.v-note{font-size:24px;color:var(--ink-2);margin-top:18px;text-align:center}
+
+/* 页2 字段比对 */
+.viz-compare{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch}
+.cmp-card{flex:1;min-width:44%;border:3px solid var(--line);border-radius:6px;padding:20px;background:var(--paper-2);
+  animation:cmpIn .5s ease-out calc(var(--delay) + .6s * var(--s)) both}
+.cmp-card.bad{border-color:var(--hit);animation-delay:calc(var(--delay) + .55s * var(--s))}
+@keyframes cmpIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.cmp-h{font-size:30px;font-weight:900;margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+.cmp-card.bad .cmp-h{color:var(--hit)}.cmp-card.ok .cmp-h{color:var(--ok)}
+.cmp-f{display:flex;justify-content:space-between;gap:10px;font-size:26px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.cmp-f span{color:var(--ink-2)}.cmp-f b{color:var(--ink)}
+.cmp-f.hot{background:#fdecec;margin:0 -10px;padding:9px 10px;border-radius:4px}
+.cmp-f.hot b{color:var(--hit)}
+.cmp-vs{align-self:center;font-size:26px;font-weight:900;color:var(--gold-2)}
+.cmp-diff{width:100%;text-align:center;font-size:27px;font-weight:800;color:var(--hit);background:#fff4f4;
+  border:2px solid var(--hit);border-radius:6px;padding:14px;
+  animation:sIn .5s ease-out calc(var(--delay) + 1.6s * var(--s)) both}
+
+/* 页3 资金溯源 */
+.fd-row{display:flex;align-items:center;justify-content:space-between}
+.fd-node{flex:1;text-align:center;background:var(--paper-2);border:3px solid var(--line);border-radius:6px;padding:22px 8px;
+  animation:fdPop .45s ease-out calc(var(--delay) + var(--d) * var(--s)) both}
+.fd-node span{display:block;font-size:24px;color:var(--ink-2);margin-bottom:10px}
+.fd-node b{font-size:40px;font-weight:900;color:var(--ink)}
+.fd-node.hot{border-color:var(--hit);background:#fdecec}
+.fd-node.hot b{color:var(--hit)}
+@keyframes fdPop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+.fd-arrow{font-size:56px;color:var(--gold-2);font-weight:900;padding:0 4px;line-height:1;
+  animation:sIn .4s ease-out calc(var(--delay) + var(--d) * var(--s)) both}
+.fd-note{font-size:24px;color:var(--hit);text-align:center;margin-top:24px;font-weight:700;
+  animation:sIn .5s ease-out calc(var(--delay) + 1.7s * var(--s)) both}
+
+/* 页4 关系穿透 */
+.viz-relation{text-align:center}
+.rl-center{display:inline-block;background:var(--sys-red);color:#fff;font-size:34px;font-weight:900;
+  padding:18px 42px;border-radius:8px;box-shadow:0 8px 24px rgba(158,20,20,.3);
+  animation:rlPop .5s ease-out calc(var(--delay) + .6s * var(--s)) both}
+.rl-stem{width:4px;height:44px;background:var(--gold-2);margin:0 auto}
+.rl-branch{height:4px;background:var(--gold-2);margin:0 14%;
+  animation:fdLine .5s ease-out calc(var(--delay) + .9s * var(--s)) both}
+@keyframes fdLine{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:scaleX(1)}}
+.rl-nodes{display:flex;justify-content:space-around;margin-top:0}
+.rl-node{position:relative;background:var(--paper-2);border:3px solid var(--hit);border-radius:6px;
+  padding:24px 6px;font-size:27px;font-weight:800;color:var(--hit);flex:1;margin:0 8px;
+  animation:rlPop .45s ease-out calc(var(--delay) + var(--d) * var(--s)) both}
+.rl-node::before{content:"";position:absolute;top:-30px;left:50%;width:4px;height:30px;background:var(--gold-2)}
+@keyframes rlPop{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:translateY(0)}}
+.rl-note{font-size:24px;color:var(--ink-2);margin-top:22px}
+
+/* 页5 研判结论 */
+.vd-score{text-align:center;font-size:36px;font-weight:800;color:var(--ink);margin-bottom:20px;
+  animation:fdPop .5s ease-out calc(var(--delay) + .5s * var(--s)) both}
+.vd-score b{color:var(--hit);font-size:58px}
+.vd-lines{display:flex;flex-direction:column;gap:14px}
+.vd-line{display:flex;align-items:center;gap:16px;background:var(--paper-2);border:2px solid var(--line);
+  border-radius:6px;padding:16px 20px;font-size:27px;font-weight:700;color:var(--ink);
+  animation:sIn .45s ease-out calc(var(--delay) + var(--d) * var(--s)) both}
+.vd-line span{width:36px;height:36px;border-radius:50%;background:var(--sys-red);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.vd-stamp{margin-top:24px;text-align:center;font-size:34px;font-weight:900;color:var(--hit);
+  border:4px double var(--hit);border-radius:8px;padding:18px;letter-spacing:2px;
+  animation:hotPop .5s ease-out calc(var(--delay) + 1.9s * var(--s)) both}
+
+/* 片尾 */
+.final{align-items:center;text-align:center;animation:finHold var(--fin-dur) linear var(--delay) both}
+@keyframes finHold{0%{opacity:0}8%{opacity:1}100%{opacity:1}}
+.fin-eye{font-size:34px;letter-spacing:12px;color:var(--gold)}
+.fin-num{font-size:150px;font-weight:900;color:var(--cream);line-height:1.15;margin:10px 0}
+.fin-cta{font-size:40px;color:var(--gold-2);letter-spacing:3px}
+.note{position:absolute;left:5%;right:5%;bottom:24px;z-index:8;font-size:21px;color:rgba(255,246,230,.82);line-height:1.5}
+.note b{color:var(--gold)}
+</style></head>
+<body data-total="30.0">
+<div class="stage" style="--s:0.7500;--cov-dur:2.5s;--fin-dur:5.0s">
+  <div class="red-field"></div><div class="grid"></div>
+  <div class="rule-t"></div><div class="rule-b"></div>
+  <div class="brand">智策Ai纪检利器</div>
+
+  <div class="frame cover">
+    <div class="c-row"><div class="c-bar"></div><div>
+      <div class="eye five">廉政预警</div>
+      <div class="cl dim" id="cl0" data-size="56" style="font-size:56px;margin-top:0px">一张发票</div><div class="cl white" id="cl1" data-size="96" style="font-size:96px;margin-top:14px">抬头不符</div><div class="cl gold" id="cl2" data-size="140" style="font-size:140px;margin-top:10px">牵出村干部</div><div class="cl white" id="cl3" data-size="62" style="font-size:62px;margin-top:24px">巡察查账 · 顺藤摸瓜</div><div class="cl dim" id="cl4" data-size="44" style="font-size:44px;margin-top:16px">20万合同 实付23万 超付7.9万</div>
+    </div></div>
+  </div>
+
+  <div class="frame scene" style="--delay:2.5s;--dur:4.5s">
+    <div class="scene-in">
+      <div class="trace-steps"><div class="ts now"><div class="ts-dot">1</div><div class="ts-label">扫描</div></div><div class="ts-line "></div><div class="ts todo"><div class="ts-dot">2</div><div class="ts-label">比对</div></div><div class="ts-line "></div><div class="ts todo"><div class="ts-dot">3</div><div class="ts-label">溯源</div></div><div class="ts-line "></div><div class="ts todo"><div class="ts-dot">4</div><div class="ts-label">穿透</div></div><div class="ts-line "></div><div class="ts todo"><div class="ts-dot">5</div><div class="ts-label">研判</div></div></div>
+      <div class="s-head">
+        <div class="s-sys">巡察账目核查系统 · 凭证池</div>
+        <div class="s-no">01<span>/05</span></div>
+      </div>
+      <div class="s-sub">第一步 · 批量扫描</div>
+      <div class="s-title">几百张凭证，一张被标红</div>
+      <div class="dash">
+        <div class="d-bar"><span class="d-live"><i></i>实时核验</span><span>自动留痕 · 不可删除</span></div>
+        <div class="d-body">
+    <div class="viz viz-scan">
+      <div class="scan-field">
+        <div class="scan-beam"></div>
+        <div class="v-grid"><div class="v-card " style="--d:0.50s"><span class="v-no">01</span><span class="v-amt">¥1.2万</span></div><div class="v-card " style="--d:0.56s"><span class="v-no">02</span><span class="v-amt">¥8.5万</span></div><div class="v-card " style="--d:0.62s"><span class="v-no">03</span><span class="v-amt">¥3.0万</span></div><div class="v-card " style="--d:0.68s"><span class="v-no">04</span><span class="v-amt">¥2.1万</span></div><div class="v-card " style="--d:0.74s"><span class="v-no">05</span><span class="v-amt">¥6.6万</span></div><div class="v-card " style="--d:0.80s"><span class="v-no">06</span><span class="v-amt">¥0.8万</span></div><div class="v-card hot" style="--d:0.86s"><span class="v-no">07</span><span class="v-amt">抬头不符</span></div><div class="v-card " style="--d:0.92s"><span class="v-no">08</span><span class="v-amt">¥5.2万</span></div><div class="v-card " style="--d:0.98s"><span class="v-no">09</span><span class="v-amt">¥9.1万</span></div><div class="v-card " style="--d:1.04s"><span class="v-no">10</span><span class="v-amt">¥2.7万</span></div><div class="v-card " style="--d:1.10s"><span class="v-no">11</span><span class="v-amt">¥7.3万</span></div><div class="v-card " style="--d:1.16s"><span class="v-no">12</span><span class="v-amt">¥1.9万</span></div></div>
+      </div>
+      <div class="v-note">第 47 张凭证 · 承建人个人名义代开</div>
+    </div></div>
+        <div class="d-finding"><span class="f-flag">命中</span>命中：1张发票抬头与承建公司不符</div>
+      </div>
+    </div>
+  </div>
+  <div class="frame scene" style="--delay:7.0s;--dur:4.5s">
+    <div class="scene-in">
+      <div class="trace-steps"><div class="ts done"><div class="ts-dot">✓</div><div class="ts-label">扫描</div></div><div class="ts-line done"></div><div class="ts now"><div class="ts-dot">2</div><div class="ts-label">比对</div></div><div class="ts-line "></div><div class="ts todo"><div class="ts-dot">3</div><div class="ts-label">溯源</div></div><div class="ts-line "></div><div class="ts todo"><div class="ts-dot">4</div><div class="ts-label">穿透</div></div><div class="ts-line "></div><div class="ts todo"><div class="ts-dot">5</div><div class="ts-label">研判</div></div></div>
+      <div class="s-head">
+        <div class="s-sys">票据要素自动比对 · 抬头字段</div>
+        <div class="s-no">02<span>/05</span></div>
+      </div>
+      <div class="s-sub">第二步 · 字段比对</div>
+      <div class="s-title">个人名义 vs 公司名义</div>
+      <div class="dash">
+        <div class="d-bar"><span class="d-live"><i></i>实时核验</span><span>自动留痕 · 不可删除</span></div>
+        <div class="d-body">
+    <div class="viz viz-compare">
+      <div class="cmp-card bad"><div class="cmp-h">问题发票</div><div class="cmp-f hot"><span>抬头</span><b>承建人个人</b></div><div class="cmp-f"><span>金额</span><b>7.9万</b></div><div class="cmp-f"><span>用途</span><b>冲抵欠款</b></div></div>
+      <div class="cmp-vs">VS</div>
+      <div class="cmp-card ok"><div class="cmp-h">其他发票</div><div class="cmp-f"><span>抬头</span><b>XX建设公司</b></div><div class="cmp-f"><span>金额</span><b>—</b></div><div class="cmp-f"><span>用途</span><b>工程款</b></div></div>
+      <div class="cmp-diff">抬头主体不一致 · 疑点集中</div>
+    </div></div>
+        <div class="d-finding"><span class="f-flag">命中</span>差异：仅此一张以个人名义代开</div>
+      </div>
+    </div>
+  </div>
+  <div class="frame scene" style="--delay:11.5s;--dur:4.5s">
+    <div class="scene-in">
+      <div class="trace-steps"><div class="ts done"><div class="ts-dot">✓</div><div class="ts-label">扫描</div></div><div class="ts-line done"></div><div class="ts done"><div class="ts-dot">✓</div><div class="ts-label">比对</div></div><div class="ts-line done"></div><div class="ts now"><div class="ts-dot">3</div><div class="ts-label">溯源</div></div><div class="ts-line "></div><div class="ts todo"><div class="ts-dot">4</div><div class="ts-label">穿透</div></div><div class="ts-line "></div><div class="ts todo"><div class="ts-dot">5</div><div class="ts-label">研判</div></div></div>
+      <div class="s-head">
+        <div class="s-sys">资金流向穿透 · 项目账目</div>
+        <div class="s-no">03<span>/05</span></div>
+      </div>
+      <div class="s-sub">第三步 · 资金穿透</div>
+      <div class="s-title">合同20万，实付23万</div>
+      <div class="dash">
+        <div class="d-bar"><span class="d-live"><i></i>实时核验</span><span>自动留痕 · 不可删除</span></div>
+        <div class="d-body">
+    <div class="viz viz-fund">
+      <div class="fd-row"><div class="fd-node " style="--d:0.40s"><span>合同总价</span><b>20万</b></div><div class="fd-arrow" style="--d:1.00s">›</div><div class="fd-node " style="--d:0.90s"><span>实际支付</span><b>23万</b></div><div class="fd-arrow" style="--d:1.50s">›</div><div class="fd-node hot" style="--d:1.40s"><span>超付差额</span><b>7.9万</b></div></div>
+      <div class="fd-note">虚开发票7.9万填补差额 · 资金流入村务</div>
+    </div></div>
+        <div class="d-finding"><span class="f-flag">命中</span>超付7.9万：虚开发票套取资金</div>
+      </div>
+    </div>
+  </div>
+  <div class="frame scene" style="--delay:16.0s;--dur:4.5s">
+    <div class="scene-in">
+      <div class="trace-steps"><div class="ts done"><div class="ts-dot">✓</div><div class="ts-label">扫描</div></div><div class="ts-line done"></div><div class="ts done"><div class="ts-dot">✓</div><div class="ts-label">比对</div></div><div class="ts-line done"></div><div class="ts done"><div class="ts-dot">✓</div><div class="ts-label">溯源</div></div><div class="ts-line done"></div><div class="ts now"><div class="ts-dot">4</div><div class="ts-label">穿透</div></div><div class="ts-line "></div><div class="ts todo"><div class="ts-dot">5</div><div class="ts-label">研判</div></div></div>
+      <div class="s-head">
+        <div class="s-sys">票据关联人员图谱 · 关系穿透</div>
+        <div class="s-no">04<span>/05</span></div>
+      </div>
+      <div class="s-sub">第四步 · 关系穿透</div>
+      <div class="s-title">顺着发票，摸到3个人</div>
+      <div class="dash">
+        <div class="d-bar"><span class="d-live"><i></i>实时核验</span><span>自动留痕 · 不可删除</span></div>
+        <div class="d-body">
+    <div class="viz viz-relation">
+      <div class="rl-center">问题发票</div>
+      <div class="rl-stem"></div>
+      <div class="rl-branch"></div>
+      <div class="rl-nodes"><div class="rl-node" style="--d:0.90s">村&quot;两委&quot;干部 ①</div><div class="rl-node" style="--d:1.25s">村&quot;两委&quot;干部 ②</div><div class="rl-node" style="--d:1.60s">村&quot;两委&quot;干部 ③</div></div>
+      <div class="rl-note">一张发票 · 牵出村&quot;两委&quot;3名干部</div>
+    </div></div>
+        <div class="d-finding"><span class="f-flag">命中</span>关联：村&quot;两委&quot;3名干部</div>
+      </div>
+    </div>
+  </div>
+  <div class="frame scene" style="--delay:20.5s;--dur:4.5s">
+    <div class="scene-in">
+      <div class="trace-steps"><div class="ts done"><div class="ts-dot">✓</div><div class="ts-label">扫描</div></div><div class="ts-line done"></div><div class="ts done"><div class="ts-dot">✓</div><div class="ts-label">比对</div></div><div class="ts-line done"></div><div class="ts done"><div class="ts-dot">✓</div><div class="ts-label">溯源</div></div><div class="ts-line done"></div><div class="ts done"><div class="ts-dot">✓</div><div class="ts-label">穿透</div></div><div class="ts-line done"></div><div class="ts now"><div class="ts-dot">5</div><div class="ts-label">研判</div></div></div>
+      <div class="s-head">
+        <div class="s-sys">综合研判 · 线索移交</div>
+        <div class="s-no">05<span>/05</span></div>
+      </div>
+      <div class="s-sub">第五步 · 综合研判</div>
+      <div class="s-title">一张票，牵出一村班子</div>
+      <div class="dash">
+        <div class="d-bar"><span class="d-live"><i></i>实时核验</span><span>自动留痕 · 不可删除</span></div>
+        <div class="d-body">
+    <div class="viz viz-verdict">
+      <div class="vd-score">综合风险 <b>94%</b></div>
+      <div class="vd-lines"><div class="vd-line" style="--d:0.50s"><span>%1</span>发票抬头不符，疑点集中</div><div class="vd-line" style="--d:0.90s"><span>%2</span>项目超付7.9万，虚开发票套取资金</div><div class="vd-line" style="--d:1.30s"><span>%3</span>村&quot;两委&quot;3名干部已受党纪政务处分（通报）</div></div>
+      <div class="vd-stamp">通报：3名干部受党纪政务处分</div>
+    </div></div>
+        <div class="d-finding"><span class="f-flag">结论</span>村&quot;两委&quot;3名干部已受处分（通报）</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="frame final" style="--delay:25.0s">
+    <div class="fin-eye">廉政预警</div>
+    <div class="fin-num">第 10 期</div>
+    <div class="fin-cta">一张发票 · 顺着查下去</div>
+  </div>
+<div class="note"><b>真实案例来源：自贡市贡井区纪委监委 2025年5月公开通报（姓名已脱敏）</b><br>画面为模拟推演 · 非真实办案画面</div>
+</div>
+<script>
+(function(){
+  var avail=920;
+  function w(el){var r=document.createRange();r.selectNodeContents(el);return r.getBoundingClientRect().width;}
+  document.querySelectorAll('.cl,.cp').forEach(function(el){
+    var s=parseFloat(el.getAttribute('data-size'))||46, g=0;
+    while(w(el)>avail && g++<60 && s>30){s-=2;el.style.fontSize=s+'px';}
+  });
+  document.querySelectorAll('.s-title').forEach(function(el){
+    var s=56, g=0; while(w(el)>avail && g++<40 && s>34){s-=2;el.style.fontSize=s+'px';}
+  });
+})();
+</script>
+</body></html>

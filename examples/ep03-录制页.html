@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI监督系列 · 竖屏录制页</title>
+<style>
+  :root {
+    --red: #a11212;
+    --red-dark: #6d0b0b;
+    --gold: #f0c96a;
+    --cream: #fff6e6;
+    --panel: rgba(90, 8, 8, 0.55);
+    --line: rgba(240, 201, 106, 0.35);
+    --paper: #ffffff;
+    --paper-2: #f2f4f7;
+    --paper-line: #d5dae2;
+    --ink: #1a2230;
+    --ink-2: #5a6472;
+    --sys-red: #9e1414;
+    --hit-red: #c62828;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    color: var(--cream);
+  }
+  .stage {
+    position: absolute; top: 50%; left: 50%;
+    width: min(100vw, calc(100vh * 9 / 16));
+    height: min(100vh, calc(100vw * 16 / 9));
+    transform: translate(-50%, -50%);
+    background: var(--red);
+    overflow: hidden;
+  }
+  .red-field {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, var(--red) 0%, var(--red-dark) 100%);
+    pointer-events: none;
+  }
+  .grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: 54px 54px;
+    pointer-events: none;
+  }
+  .rule-top, .rule-bottom { position: absolute; left: 0; right: 0; height: 6px; background: var(--gold); z-index: 5; }
+  .rule-top { top: 0; }
+  .rule-bottom { bottom: 0; }
+  .frame {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 5% 5%;
+    opacity: 0;
+    z-index: 3;
+  }
+  .cover { animation: coverHold var(--dur, 3.5s) linear var(--delay, 0s) forwards; }
+  .scene { animation: frameInOut var(--dur, 6s) linear var(--delay, 0s) forwards; }
+  .final { animation: frameIn 6s linear var(--delay, 24s) forwards; }
+  @keyframes coverHold {
+    0% { opacity: 1; transform: scale(1); }
+    92% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(.99); }
+  }
+  @keyframes frameInOut {
+    0% { opacity: 0; transform: scale(1.03); }
+    5% { opacity: 1; transform: scale(1); }
+    92% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(.99); }
+  }
+  @keyframes frameIn {
+    0% { opacity: 0; transform: scale(1.04); }
+    8% { opacity: 1; transform: scale(1); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  body.paused * { animation-play-state: paused !important; }
+
+  .brand {
+    position: absolute; top: 42px; left: 0; right: 0;
+    text-align: center; font-size: 32px; letter-spacing: 8px;
+    color: var(--gold); font-weight: 500; z-index: 4;
+    white-space: nowrap;
+    animation: brandHold 3.5s linear 0s forwards;
+  }
+  .brand::before {
+    content: "★"; display: block; font-size: 26px; line-height: 1;
+    margin-bottom: 10px; letter-spacing: 0;
+  }
+  @keyframes brandHold {
+    0% { opacity: 1; }
+    92% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  .eyebrow { font-size: 26px; letter-spacing: 5px; color: var(--gold); margin-bottom: 24px; }
+  .bar { width: 10px; height: 150px; background: var(--gold); margin-right: 26px; flex: none; }
+  .cover-row { display: flex; align-items: stretch; }
+  .title-main { font-size: 112px; line-height: 1.08; font-weight: 900; letter-spacing: 2px; color: var(--cream); white-space: nowrap; }
+  .title-hl { font-size: 118px; line-height: 1.06; font-weight: 900; color: var(--gold); margin-top: 14px; white-space: nowrap; }
+  .title-sub { font-size: 84px; line-height: 1.1; font-weight: 900; margin-top: 12px; white-space: nowrap; }
+  .title-sub u { text-decoration-thickness: 10px; text-underline-offset: 14px; text-decoration-color: var(--gold); }
+  .lead { margin-top: 34px; font-size: 28px; color: rgba(255,246,230,.8); letter-spacing: 3px; white-space: nowrap; }
+
+  .scene { padding: 3% 3.5%; }
+  .dash { border: 3px solid var(--paper-line); background: var(--paper); box-shadow: 0 18px 60px rgba(0,0,0,.28); }
+  .sysbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 30px 34px; border-bottom: 2px solid var(--paper-line);
+  }
+  .sysname { font-size: 44px; color: var(--sys-red); letter-spacing: 3px; font-weight: 500; white-space: nowrap; }
+  .live { display: flex; align-items: center; gap: 14px; font-size: 36px; color: var(--hit-red); white-space: nowrap; }
+  .live-dot { width: 20px; height: 20px; border-radius: 50%; background: var(--hit-red); animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+  .sysmeta { padding: 20px 34px; font-size: 30px; color: var(--ink-2); border-bottom: 2px solid var(--paper-line); white-space: nowrap; }
+
+  .dhead { padding: 52px 34px 32px; }
+  .scene-tag { font-size: 34px; color: var(--hit-red); letter-spacing: 5px; font-weight: 500; }
+  .scene-title { font-size: 66px; line-height: 1.15; font-weight: 900; margin-top: 16px; color: var(--ink); white-space: nowrap; overflow: hidden; }
+  .scene-detail { font-size: 38px; line-height: 1.5; color: var(--ink-2); margin-top: 16px; white-space: nowrap; }
+
+  .list { padding: 0 34px 24px; display: flex; flex-direction: column; gap: 14px; }
+  .row {
+    display: flex; align-items: center; gap: 24px;
+    padding: 22px 24px; border: 2px solid var(--paper-line); background: var(--paper-2);
+    font-size: 38px; color: var(--ink-2);
+  }
+  .row .who { width: 150px; flex: none; color: var(--ink); }
+  .row .tm { width: 160px; flex: none; font-variant-numeric: tabular-nums; }
+  .row .rule { flex: 1; white-space: nowrap; }
+  .row.hit {
+    border: 3px solid var(--hit-red); background: #fff2f0;
+    color: var(--ink); font-weight: 500;
+  }
+  .stamp {
+    flex: none; font-size: 32px; color: #fff;
+    background: var(--hit-red); padding: 8px 20px; letter-spacing: 3px;
+    animation: stampIn .4s steps(3, end) calc(var(--delay, 0s) + 1.2s) both;
+  }
+  @keyframes stampIn { from { transform: scale(2.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .map { position: relative; height: 250px; margin: 0 34px 26px; border: 2px solid var(--paper-line); background: var(--paper-2); overflow: hidden; }
+  .map svg { width: 100%; height: 100%; }
+  .track { fill: none; stroke: #b9c0cc; stroke-width: 3; stroke-dasharray: 8 10; }
+  .track-live { fill: none; stroke: var(--hit-red); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 900; stroke-dashoffset: 900; animation: draw 4s linear calc(var(--delay, 0s) + .4s) both; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .pin { fill: #8b95a5; }
+  .lockbox { fill: none; stroke: var(--hit-red); stroke-width: 6; animation: blink 1s steps(2, end) calc(var(--delay, 0s) + 1.6s) infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  .mapscan { position: absolute; top: 0; bottom: 0; width: 3px; background: rgba(198,40,40,.45); animation: mapscan 4s linear calc(var(--delay, 0s) + .2s) both; }
+  @keyframes mapscan { from { left: 0; } to { left: 100%; } }
+  .map-label { position: absolute; left: 20px; bottom: 14px; font-size: 26px; color: var(--hit-red); letter-spacing: 2px; }
+  .area { fill: rgba(198,40,40,.16); stroke: none; animation: areaIn 4s ease-out calc(var(--delay, 0s) + .2s) both; }
+  @keyframes areaIn { from { opacity: 0; } to { opacity: 1; } }
+  .bar { fill: rgba(198,40,40,.28); animation: barIn .5s ease-out both; transform-box: fill-box; transform-origin: bottom; }
+  @keyframes barIn { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  .bar.hot { fill: var(--hit-red); }
+  .wire { fill: none; stroke: var(--hit-red); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: draw 4s linear calc(var(--delay, 0s) + .3s) both; }
+  .hot-dot { fill: var(--hit-red); animation: blink 1s steps(2, end) calc(var(--delay, 0s) + 1.4s) infinite; }
+
+  .verdict { animation: frameInOut var(--dur, 8s) linear var(--delay, 0s) forwards; }
+  .overlay { position: absolute; inset: 0; background: rgba(20,2,2,.55); z-index: 8; }
+  .modal {
+    position: absolute; left: 6%; right: 6%; top: 50%; z-index: 9;
+    transform: translateY(-50%);
+    background: var(--paper); border: 4px solid var(--hit-red);
+    box-shadow: 0 24px 80px rgba(0,0,0,.4);
+    animation: modalPop .5s cubic-bezier(.2,1.4,.4,1) calc(var(--delay, 0s) + .4s) both;
+  }
+  @keyframes modalPop { from { opacity: 0; transform: translateY(-50%) scale(.82); } to { opacity: 1; transform: translateY(-50%) scale(1); } }
+  .modal-head {
+    background: var(--hit-red); color: #fff; padding: 22px 30px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .modal-icon {
+    width: 44px; height: 44px; flex: none; border-radius: 50%;
+    background: #fff; color: var(--hit-red);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 34px; font-weight: 900; line-height: 1;
+  }
+  .modal-head-txt { font-size: 40px; font-weight: 500; letter-spacing: 4px; }
+  .modal-body { padding: 30px 32px 34px; }
+  .modal-sub { font-size: 28px; color: var(--ink-2); }
+  .modal-who { font-size: 60px; font-weight: 900; color: var(--ink); margin: 8px 0 20px; }
+  .modal-lines { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+  .modal-line {
+    display: flex; align-items: center; gap: 14px;
+    font-size: 30px; color: var(--ink); padding: 12px 18px;
+    background: var(--paper-2); border-left: 6px solid var(--hit-red);
+  }
+  .modal-line .no { color: var(--hit-red); font-weight: 900; }
+  .modal-verdict {
+    display: flex; align-items: center; justify-content: space-between;
+    border-top: 3px solid var(--paper-line); padding-top: 22px;
+  }
+  .modal-risk { font-size: 30px; color: var(--ink-2); }
+  .modal-risk b { font-size: 72px; color: var(--hit-red); font-weight: 900; }
+  .modal-badge {
+    background: var(--hit-red); color: #fff; font-size: 36px; font-weight: 900;
+    padding: 14px 30px; letter-spacing: 4px;
+  }
+
+  .metricrow { display: flex; align-items: center; gap: 30px; padding: 0 34px 28px; }
+  .metric { font-size: 140px; line-height: 1; font-weight: 900; color: var(--hit-red); }
+  .unit { font-size: 36px; color: var(--ink-2); margin-top: 10px; white-space: nowrap; }
+  .hint { flex: 1; font-size: 44px; line-height: 1.35; color: var(--ink); }
+
+  .flow { display: flex; align-items: center; gap: 18px; padding: 26px 34px; border-top: 2px solid var(--paper-line); font-size: 34px; }
+  .step { color: #aab2bf; white-space: nowrap; }
+  .step.done { color: var(--ink-2); }
+  .step.now { color: var(--hit-red); font-weight: 500; }
+  .arrow { color: #b9c0cc; }
+  .risk { margin-left: auto; color: var(--hit-red); white-space: nowrap; letter-spacing: 1px; font-weight: 500; }
+
+  .badge-wrap { text-align: center; }
+  .badge-top { font-size: 42px; letter-spacing: 10px; color: var(--gold); white-space: nowrap; }
+  .badge-main { font-size: 108px; font-weight: 900; line-height: 1.1; margin-top: 18px; color: var(--cream); white-space: nowrap; }
+  .badge-no {
+    display: inline-block; margin-top: 30px; padding: 12px 42px;
+    border: 4px solid var(--gold); color: var(--gold); font-size: 74px; font-weight: 900;
+    white-space: nowrap;
+  }
+  .cta { margin-top: 40px; font-size: 30px; color: rgba(255,246,230,.85); letter-spacing: 2px; white-space: nowrap; }
+
+  .watermark {
+    position: absolute; left: 20px; bottom: 20px;
+    font-size: 14px; color: rgba(255,246,230,.55); letter-spacing: 2px;
+    pointer-events: none; z-index: 6;
+  }
+  .helper {
+    position: absolute; right: 18px; top: 92px; z-index: 20;
+    font-size: 16px; color: rgba(255,246,230,.78);
+    background: rgba(0,0,0,.35); padding: 6px 10px; border-radius: 6px;
+    animation: helperOut .5s linear 4s forwards;
+  }
+  .helper.hidden { display: none; }
+  @keyframes helperOut { to { opacity: 0; visibility: hidden; } }
+
+  .mapscan { display: none; }
+  .radar-ring { fill: none; stroke: #c8ced8; stroke-width: 2; stroke-dasharray: 6 8; }
+  .radar-cross { stroke: #d5dae2; stroke-width: 2; }
+  .radar-sweep { transform-box: view-box; transform-origin: 50% 50%; animation: radarSpin 4s linear calc(var(--delay, 0s) + .2s) both; }
+  @keyframes radarSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .radar-link { fill: none; stroke: var(--hit-red); stroke-width: 4; stroke-linejoin: round; stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: draw 3s linear calc(var(--delay, 0s) + .4s) both; }
+  .radar-dot { fill: #8b95a5; }
+  .radar-hot { fill: var(--hit-red); animation: blink 1s steps(2, end) calc(var(--delay, 0s) + 1.4s) infinite; }
+  .backend .sysmeta { padding: 14px 34px; font-size: 28px; }
+  .bk-panel { display: grid; grid-template-columns: 44% 56%; gap: 22px; padding: 0 34px 18px; }
+  .bk-left, .bk-right { border: 2px solid var(--paper-line); background: var(--paper-2); padding: 20px; }
+  .bk-sec { font-size: 28px; color: var(--sys-red); font-weight: 500; margin-bottom: 14px; }
+  .bk-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .bk-chips span { font-size: 24px; border: 2px solid var(--sys-red); color: var(--sys-red); padding: 8px 10px; }
+  .bk-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 24px; }
+  .bk-step { color: #aab2bf; animation: bkOn .5s steps(2, end) calc(var(--delay, 0s) + .8s + var(--i, 0) * .7s) both; }
+  @keyframes bkOn { to { color: var(--hit-red); font-weight: 500; } }
+  .bk-count { display: flex; justify-content: space-between; font-size: 26px; padding: 9px 0; border-bottom: 1px solid var(--paper-line); color: var(--ink-2); opacity: 0; animation: bkShow .4s ease-out calc(var(--delay, 0s) + 1.6s + var(--i, 0) * .35s) both; }
+  .bk-count b { color: var(--hit-red); }
+  .bk-finding { margin-top: 16px; border: 3px solid var(--hit-red); background: #fff2f0; color: var(--hit-red); font-size: 26px; padding: 14px; opacity: 0; animation: bkShow .5s ease-out calc(var(--delay, 0s) + 3.6s) both; }
+  .bk-finding b { font-size: 34px; }
+  @keyframes bkShow { to { opacity: 1; } }
+</style>
+</head>
+<body data-total="41.5">
+<div class="stage" id="stage">
+  <div class="red-field"></div>
+  <div class="grid"></div>
+  <div class="rule-top"></div>
+  <div class="rule-bottom"></div>
+
+  <div class="brand">智策Ai纪检利器</div>
+
+  <section class="frame cover" id="cover" style="--delay:0s;--dur:3.5s;">
+    <div class="eyebrow" id="lead">AI监督系列 · 第 1 期</div>
+    <div class="cover-row">
+      <div class="bar"></div>
+      <div>
+        <div class="title-main" id="titleMain">一把手注意</div>
+        <div class="title-hl" id="titleHl" style="font-size:92px">3类异常出行轨迹</div>
+        <div class="title-sub"><u id="titleSub">已自动预警</u></div>
+      </div>
+    </div>
+    <div class="lead">系统预警 · 轨迹碰撞 · 自动研判</div>
+  </section>
+
+  <div id="scenes"></div>
+
+  <section class="frame final" id="final" style="--delay:21.5s;">
+    <div class="badge-wrap">
+      <div class="badge-top">AI监督系列</div>
+      <div class="badge-main" id="badgeNo">第 1 期</div>
+      <div class="cta" id="cta">让数据说话，让监督有力</div>
+    </div>
+  </section>
+
+  <div class="watermark">模拟演示 · 非真实案例</div>
+  <div class="helper hidden" id="helper">空格 暂停 / R 重播 / F 全屏 / H 显示或隐藏</div>
+</div>
+
+<script type="application/json" id="episodeData">{"episode": 3, "title_main": "领导注意", "title_highlight": "用别人手机或者小号", "title_sub": "也能被自动预警", "lead": "AI监督系列 · 第 3 期", "cta": "行为轨迹已固化 · 不可删除", "post": {"title": "领导注意：用别人手机或者小号，也能被自动预警。", "alt_titles": ["你以为换成别人的手机就查不到？系统看的是轨迹，不是卡号。转给身边人。", "删了记录也没用，小号早被串成一条线。"], "hashtags": ["#AI反腐利器", "#纪检监督", "#廉政警示", "#领导干部", "#纪律规矩"]}, "system_name": "智策Ai纪检利器 · 智能预警平台", "system_meta": "已接入信令轨迹 / 通信关联 / 后台日志 · 自动留痕 · 每30秒刷新", "verdict": {"who": "陈**", "lines": ["同一设备 3 张号码同基站扇区高频伴随", "伴随小号呼叫后，主号随即联络项目关键人", "免实名卡插机通话触发异常，删除记录仍留痕"], "score": "98"}, "alerts": [{"tag": "预警 01 / 03", "hit_pos": 2, "title": "一机多号，同基站扇区高频伴随", "detail": "主号与 2 张关联号共用同一设备，夜间轨迹高度重合", "who": "李**", "time": "22:14", "rule": "同设备多卡同轨迹伴随", "metric": "3", "unit": "张关联号", "hint": "轨迹碰撞：同机多号在同一扇区反复共存", "risk": "高危 96%", "line_type": "gather", "path": "M120,320 C260,300 300,180 460,190 S680,140 760,90", "others": [{"who": "王**", "time": "21:50", "rule": "非工作时段异常通话"}]}, {"tag": "预警 02 / 03", "hit_pos": 1, "title": "小号呼叫后，主号联动项目关键人", "detail": "伴随号与利益关联方联络后，主号 8 分钟内联络项目负责人，时序交汇", "who": "张**", "time": "20:37", "rule": "伴随号与主号时序关联", "metric": "8", "unit": "分钟时序链", "hint": "关系穿透：多号拆分仍在同一利益节点交汇", "risk": "高危 97%", "line_type": "fund", "path": "M120,320 C220,260 320,300 420,210 S620,120 760,90", "others": [{"who": "周**", "time": "20:29", "rule": "关联号高频联络预警"}]}, {"tag": "预警 03 / 03", "hit_pos": 3, "title": "免实名卡插机通话，触发异常预警", "detail": "物联卡违规用于语音通话，删除终端记录但后台日志仍留存", "who": "刘**", "time": "23:06", "rule": "免实名卡异常语音通话", "metric": "3", "unit": "次异常触发", "hint": "行为破绽：刻意匿名反而放大异常权重", "risk": "高危 94%", "line_type": "spike", "path": "M120,320 C280,340 340,240 500,230 S700,150 760,90", "others": [{"who": "陈**", "time": "18:42", "rule": "副卡代持关系线索"}]}]}</script>
+<script>
+(function () {
+  const cfg = JSON.parse(document.getElementById('episodeData').textContent);
+  const stage = document.getElementById('stage');
+  const scenes = document.getElementById('scenes');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const titleSize = t => {
+    const n = String(t || '').length;
+    return n <= 14 ? 66 : Math.max(40, Math.round(66 * 14 / n));
+  };
+
+  const lineArt = (a, delay) => {
+    const d = delay;
+    const t = a.line_type || 'curve';
+    const rings =
+      '<circle class="radar-ring" cx="500" cy="200" r="58"/>' +
+      '<circle class="radar-ring" cx="500" cy="200" r="116"/>' +
+      '<circle class="radar-ring" cx="500" cy="200" r="174"/>' +
+      '<line class="radar-cross" x1="500" y1="18" x2="500" y2="382"/>' +
+      '<line class="radar-cross" x1="318" y1="200" x2="682" y2="200"/>' +
+      '<g class="radar-sweep" style="--delay:' + d + 's">' +
+        '<path d="M500,200 L500,26 A174,174 0 0,1 623,65 Z" fill="rgba(198,40,40,.16)"/>' +
+        '<line x1="500" y1="200" x2="500" y2="26" stroke="#c62828" stroke-width="3"/>' +
+      '</g>';
+    if (t === 'gather') {
+      return rings +
+        '<path class="radar-link" d="M500,200 L446,156 M500,200 L556,150 M500,200 L470,248 M500,200 L548,246" style="--delay:' + d + 's"/>' +
+        '<circle class="radar-dot" cx="446" cy="156" r="9"/>' +
+        '<circle class="radar-dot" cx="556" cy="150" r="9"/>' +
+        '<circle class="radar-dot" cx="470" cy="248" r="9"/>' +
+        '<circle class="radar-hot" cx="548" cy="246" r="13" style="--delay:' + d + 's"/>' +
+        '<rect class="lockbox" x="524" y="222" width="48" height="48" style="--delay:' + d + 's"/>';
+    }
+    if (t === 'fund') {
+      return rings +
+        '<path class="radar-link" d="M340,150 L500,200 L660,150 M500,200 L620,272" style="--delay:' + d + 's"/>' +
+        '<circle class="radar-dot" cx="340" cy="150" r="9"/>' +
+        '<circle class="radar-dot" cx="660" cy="150" r="9"/>' +
+        '<circle class="radar-hot" cx="620" cy="272" r="13" style="--delay:' + d + 's"/>' +
+        '<rect class="lockbox" x="596" y="248" width="48" height="48" style="--delay:' + d + 's"/>';
+    }
+    if (t === 'spike') {
+      return rings +
+        '<path class="radar-link" d="M500,200 L300,120 M500,200 L360,286 M500,200 L500,60 M500,200 L700,110 M500,200 L760,260" style="--delay:' + d + 's"/>' +
+        '<circle class="radar-dot" cx="300" cy="120" r="9"/>' +
+        '<circle class="radar-dot" cx="360" cy="286" r="9"/>' +
+        '<circle class="radar-hot" cx="500" cy="60" r="13" style="--delay:' + d + 's"/>' +
+        '<circle class="radar-dot" cx="700" cy="110" r="9"/>' +
+        '<circle class="radar-dot" cx="760" cy="260" r="9"/>' +
+        '<rect class="lockbox" x="476" y="36" width="48" height="48" style="--delay:' + d + 's"/>';
+    }
+    return rings +
+      '<path class="radar-link" d="' + esc(a.path) + '" style="--delay:' + d + 's"/>' +
+      '<circle class="radar-hot" cx="760" cy="90" r="13" style="--delay:' + d + 's"/>' +
+      '<rect class="lockbox" x="736" y="66" width="48" height="48" style="--delay:' + d + 's"/>';
+  };
+
+  document.getElementById('lead').textContent = cfg.lead || ('AI监督系列 · 第 ' + cfg.episode + ' 期');
+  document.getElementById('titleMain').textContent = cfg.title_main || '';
+  document.getElementById('titleHl').textContent = cfg.title_highlight || '';
+  document.getElementById('titleSub').textContent = cfg.title_sub || '';
+  document.getElementById('badgeNo').textContent = '第 ' + cfg.episode + ' 期';
+  document.getElementById('cta').textContent = cfg.cta || '';
+
+  const sysName = cfg.system_name || '智策Ai纪检利器 · 智能预警平台';
+  const sysMeta = cfg.system_meta || '已接入 16 类数据源 · 每 30 秒刷新 · 数据自动留痕';
+  const steps = ['预警命中', '线索登记', '核查中'];
+  const alerts = cfg.alerts || [];
+  const sceneDur = 6;
+  const backendDur = 6;
+  const coverDur = 3.5;
+
+  alerts.forEach((a, i) => {
+    const delay = (coverDur + i * sceneDur).toFixed(1);
+    const sec = document.createElement('section');
+    sec.className = 'frame scene';
+    sec.style.setProperty('--delay', delay + 's');
+    sec.style.setProperty('--dur', sceneDur + 's');
+
+    const others = a.others || [];
+    const hitPos = a.hit_pos || 2;
+    const dimRows = others.map(function (o) {
+      return '<div class="row"><span class="who">' + esc(o.who) + '</span>' +
+        '<span class="tm">' + esc(o.time) + '</span>' +
+        '<span class="rule">' + esc(o.rule) + '</span></div>';
+    });
+    if (dimRows.length === 1) {
+      dimRows.push('<div class="row"><span class="who">陈**</span>' +
+        '<span class="tm">09:28</span><span class="rule">公务接待超标预警</span></div>');
+    }
+    const hitRow = '<div class="row hit"><span class="who">' + esc(a.who) + '</span>' +
+      '<span class="tm">' + esc(a.time) + '</span>' +
+      '<span class="rule">' + esc(a.rule) + '</span>' +
+      '<span class="stamp" style="--delay:' + delay + 's">命中</span></div>';
+    const pool = dimRows.slice();
+    pool.splice(Math.max(0, Math.min(hitPos - 1, pool.length)), 0, hitRow);
+    const rowsHtml = pool.join('');
+
+    let flowHtml = '';
+    steps.forEach(function (s, si) {
+      const cls = si < i ? 'done' : (si === i ? 'now' : '');
+      flowHtml += '<span class="step ' + cls + '">' + esc(s) + '</span>';
+      if (si < steps.length - 1) flowHtml += '<span class="arrow">›</span>';
+    });
+
+    sec.innerHTML =
+      '<div class="dash">' +
+        '<div class="sysbar"><span class="sysname">' + esc(sysName) + '</span>' +
+          '<span class="live"><i class="live-dot"></i>实时监测</span></div>' +
+        '<div class="sysmeta">' + esc(sysMeta) + '</div>' +
+        '<div class="dhead"><div class="scene-tag">' + esc(a.tag) + '</div>' +
+          '<div class="scene-title" style="font-size:' + titleSize(a.title) + 'px">' + esc(a.title) + '</div>' +
+          '<div class="scene-detail">' + esc(a.detail) + '</div></div>' +
+        '<div class="list">' + rowsHtml + '</div>' +
+        '<div class="map">' +
+          '<div class="mapscan" style="--delay:' + delay + 's"></div>' +
+          '<svg viewBox="0 0 1000 400" preserveAspectRatio="none">' +
+            lineArt(a, delay) +
+          '</svg>' +
+          '<div class="map-label">轨迹已固化 · 不可删除</div>' +
+        '</div>' +
+        '<div class="metricrow"><div><div class="metric">' + esc(a.metric) + '</div>' +
+          '<div class="unit">' + esc(a.unit) + '</div></div>' +
+          '<div class="hint">' + esc(a.hint) + '</div></div>' +
+        '<div class="flow">' + flowHtml +
+          '<span class="risk">' + esc(a.risk || '高危 96%') + '</span></div>' +
+      '</div>';
+    scenes.appendChild(sec);
+  });
+
+  const bdelay = (coverDur + alerts.length * sceneDur).toFixed(1);
+  const bsec = document.createElement('section');
+  bsec.className = 'frame scene backend';
+  bsec.style.setProperty('--delay', bdelay + 's');
+  bsec.style.setProperty('--dur', backendDur + 's');
+  const bkRows = [
+    ['通话详单', '1286 条'],
+    ['基站连接记录', '4392 条'],
+    ['互联网上网日志', '8105 条'],
+    ['平台后台留存日志', '673 条'],
+    ['开户登记信息', '5 条']
+  ].map(function (r, i) {
+    return '<div class="bk-count" style="--i:' + i + ';--delay:' + bdelay + 's"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>';
+  }).join('');
+  const bkSteps = ['申请调取', '审批留痕', '后台返回', '证据固定'].map(function (s, i) {
+    return '<span class="bk-step" style="--i:' + i + ';--delay:' + bdelay + 's">' + s + '</span>' + (i < 3 ? '<span class="arrow">›</span>' : '');
+  }).join('');
+  bsec.innerHTML =
+    '<div class="dash">' +
+      '<div class="sysbar"><span class="sysname">' + esc(sysName) + '</span><span class="live"><i class="live-dot"></i>功能演示</span></div>' +
+      '<div class="sysmeta">常规外查 · 调取证据通知书 · 全程留痕</div>' +
+      '<div class="dhead"><div class="scene-tag">功能展示 / 03</div>' +
+        '<div class="scene-title" style="font-size:60px">通信后台记录调取</div>' +
+        '<div class="scene-detail">调取条件：李**（脱敏） · 2026-12-01 至 2026-12-18</div></div>' +
+      '<div class="bk-panel">' +
+        '<div class="bk-left"><div class="bk-sec">调取类型</div>' +
+          '<div class="bk-chips"><span>通话详单</span><span>基站连接记录</span><span>上网日志</span><span>平台后台日志</span><span>开户登记信息</span></div>' +
+          '<div class="bk-sec" style="margin-top:28px">调取流程</div><div class="bk-flow">' + bkSteps + '</div>' +
+        '</div>' +
+        '<div class="bk-right"><div class="bk-sec">返回记录</div>' + bkRows +
+          '<div class="bk-finding" style="--delay:' + bdelay + 's">关联发现：同一设备关联 <b>3</b> 个号码 · 轨迹重合度 <b>98%</b></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="flow"><span class="step done">申请调取</span><span class="arrow">›</span><span class="step done">后台返回</span><span class="arrow">›</span><span class="step now">证据固定</span><span class="risk">5 类数据源 · 全程留痕</span></div>' +
+    '</div>';
+  scenes.appendChild(bsec);
+
+  const verdictDur = 8;
+  let afterScenes = coverDur + alerts.length * sceneDur + backendDur;
+
+  if (cfg.verdict) {
+    const v = cfg.verdict;
+    const vd = afterScenes.toFixed(1);
+    const vsec = document.createElement('section');
+    vsec.className = 'frame verdict';
+    vsec.style.setProperty('--delay', vd + 's');
+    vsec.style.setProperty('--dur', verdictDur + 's');
+    vsec.innerHTML =
+      '<div class="overlay"></div>' +
+      '<div class="modal" style="--delay:' + vd + 's">' +
+        '<div class="modal-head"><span class="modal-icon">!</span>' +
+          '<span class="modal-head-txt">综合研判 · 高危预警</span></div>' +
+        '<div class="modal-body">' +
+          '<div class="modal-sub">经综合研判，该干部同时命中以下 3 类异常：</div>' +
+          '<div class="modal-who">' + esc(v.who) + '</div>' +
+          '<div class="modal-lines">' +
+            (v.lines || []).map(function (ln, k) {
+              return '<div class="modal-line"><span class="no">' + (k + 1) + '</span>' + esc(ln) + '</div>';
+            }).join('') +
+          '</div>' +
+          '<div class="modal-verdict"><div class="modal-risk">综合风险 <b>' + esc(v.score) + '</b>%</div>' +
+            '<div class="modal-badge">判定为高危</div></div>' +
+        '</div>' +
+      '</div>';
+    scenes.appendChild(vsec);
+    afterScenes += verdictDur;
+  }
+
+  const finalDelay = afterScenes.toFixed(1);
+  document.getElementById('final').style.setProperty('--delay', finalDelay + 's');
+  const total = afterScenes + 6;
+  stage.style.setProperty('--total', total + 's');
+  document.body.setAttribute('data-total', String(total));
+
+  const helper = document.getElementById('helper');
+  document.addEventListener('keydown', e => {
+    if (e.code === 'Space') { e.preventDefault(); document.body.classList.toggle('paused'); }
+    if (e.key === 'r' || e.key === 'R') { location.reload(); }
+    if (e.key === 'f' || e.key === 'F') { if (!document.fullscreenElement) stage.requestFullscreen(); else document.exitFullscreen(); }
+    if (e.key === 'h' || e.key === 'H') { helper.classList.toggle('hidden'); }
+  });
+})();
+</script>
+</body>
+</html>

@@ -15,6 +15,9 @@ import urllib.request
 import websocket
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+# Default narration/bed music for every episode. Stored inside the skill so it
+# travels with it and is applied automatically unless --no-audio is passed.
+DEFAULT_AUDIO = ROOT / "assets" / "default-narration.mp3"
 DEFAULT_EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 DEFAULT_FFMPEG = (
     r"C:\Users\Administrator\AppData\Local\Microsoft\WinGet\Packages"
@@ -46,6 +49,54 @@ def find_ffmpeg(explicit):
     if pathlib.Path(DEFAULT_FFMPEG).exists():
         return DEFAULT_FFMPEG
     raise FileNotFoundError("ffmpeg not found; pass --ffmpeg")
+
+
+def audio_duration(ffmpeg, path):
+    """Probe an audio file's duration in seconds via ffprobe (ffmpeg sibling)."""
+    ffprobe = pathlib.Path(ffmpeg).with_name(
+        "ffprobe.exe" if pathlib.Path(ffmpeg).suffix.lower() == ".exe" else "ffprobe"
+    )
+    if not ffprobe.exists():
+        from shutil import which
+        found = which("ffprobe")
+        if not found:
+            return None
+        ffprobe = found
+    try:
+        out = subprocess.check_output([
+            str(ffprobe), "-v", "error", "-show_entries",
+            "format=duration", "-of", "default=noprint_wrappers=1:nokey=1",
+            str(path),
+        ], text=True, stderr=subprocess.DEVNULL).strip()
+        return float(out)
+    except Exception:
+        return None
+
+
+def audio_filter(ffmpeg, audio_path, target_duration, stretch=False):
+    """Build an ffmpeg audio filter. By default the narration plays at its
+    ORIGINAL speed (no atempo) — videos are sized to ~30s to fit the audio.
+    apad fills a short tail with silence; atrim caps at the video duration.
+    Pass stretch=True only to opt back into the legacy tempo-stretch behavior."""
+    filters = []
+    if stretch:
+        src = audio_duration(ffmpeg, audio_path)
+        if src and src > 0.2:
+            ratio = src / target_duration
+            # atempo accepts 0.5–2.0; chain multiple stages for extreme ratios.
+            stages = []
+            while ratio > 2.0:
+                stages.append(2.0)
+                ratio /= 2.0
+            while ratio < 0.5:
+                stages.append(0.5)
+                ratio /= 0.5
+            stages.append(round(ratio, 6))
+            for s in stages:
+                filters.append("atempo=%.6f" % s)
+    filters.append("apad")
+    filters.append("atrim=duration=%.3f" % target_duration)
+    return ",".join(filters)
 
 
 def free_port():
@@ -121,6 +172,13 @@ def main():
     ap.add_argument("--height", type=int, default=1920)
     ap.add_argument("--browser", default=None)
     ap.add_argument("--ffmpeg", default=None)
+    ap.add_argument("--audio", default=str(DEFAULT_AUDIO),
+                    help="narration/BGM audio; default is the skill's built-in "
+                         "default-narration.mp3 played at ORIGINAL tempo")
+    ap.add_argument("--stretch-audio", action="store_true",
+                    help="opt into legacy atempo tempo-stretch to match video length")
+    ap.add_argument("--no-audio", action="store_true",
+                    help="render silently (ignore the default narration)")
     args = ap.parse_args()
 
     html_path = pathlib.Path(args.html).resolve()
@@ -153,7 +211,7 @@ def main():
             except Exception:
                 pass
     if not duration:
-        duration = 27.5
+        duration = 30.0
 
     browser = find_browser(args.browser)
     ffmpeg = find_ffmpeg(args.ffmpeg)
@@ -218,16 +276,39 @@ def main():
 
         out = pathlib.Path(args.output).resolve()
         out.parent.mkdir(parents=True, exist_ok=True)
+
+        audio_path = None if args.no_audio else pathlib.Path(args.audio)
+        use_audio = audio_path is not None and audio_path.exists()
+        if audio_path is not None and not use_audio:
+            print("audio not found (rendering silent): " + str(audio_path),
+                  file=sys.stderr)
+
         cmd = [
             ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
             "-framerate", str(args.fps),
             "-i", str(frames_dir / "f%05d.png"),
+        ]
+        if use_audio:
+            cmd += ["-i", str(audio_path)]
+        cmd += [
             "-c:v", "libx264", "-pix_fmt", "yuv420p",
             "-preset", "medium", "-crf", "18",
             "-movflags", "+faststart",
-            "-an",
-            str(out),
         ]
+        if use_audio:
+            cmd += [
+                "-map", "0:v:0", "-map", "1:a:0",
+                "-filter:a", audio_filter(ffmpeg, audio_path, duration, args.stretch_audio),
+                "-c:a", "aac", "-b:a", "192k", "-ar", "44100",
+                "-shortest",
+            ]
+            src = audio_duration(ffmpeg, audio_path)
+            tag = ("stretched to %.2fs" % duration) if args.stretch_audio else (
+                "original tempo, %.2fs" % src if src else "original tempo")
+            print("audio: %s (%s)" % (audio_path.name, tag))
+        else:
+            cmd += ["-an"]
+        cmd += [str(out)]
         subprocess.run(cmd, check=True)
         print(str(out))
         return 0

@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI监督系列 · 竖屏录制页</title>
+<style>
+  :root {
+    --red: #a11212;
+    --red-dark: #6d0b0b;
+    --gold: #f0c96a;
+    --cream: #fff6e6;
+    --panel: rgba(90, 8, 8, 0.55);
+    --line: rgba(240, 201, 106, 0.35);
+    --paper: #ffffff;
+    --paper-2: #f2f4f7;
+    --paper-line: #d5dae2;
+    --ink: #1a2230;
+    --ink-2: #5a6472;
+    --sys-red: #9e1414;
+    --hit-red: #c62828;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    color: var(--cream);
+  }
+  .stage {
+    position: absolute; top: 50%; left: 50%;
+    width: min(100vw, calc(100vh * 9 / 16));
+    height: min(100vh, calc(100vw * 16 / 9));
+    transform: translate(-50%, -50%);
+    background: var(--red);
+    overflow: hidden;
+  }
+  .red-field {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, var(--red) 0%, var(--red-dark) 100%);
+    pointer-events: none;
+  }
+  .grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: 54px 54px;
+    pointer-events: none;
+  }
+  .rule-top, .rule-bottom { position: absolute; left: 0; right: 0; height: 6px; background: var(--gold); z-index: 5; }
+  .rule-top { top: 0; }
+  .rule-bottom { bottom: 0; }
+  .frame {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 5% 5%;
+    opacity: 0;
+    z-index: 3;
+  }
+  .cover { animation: coverHold var(--dur, 3.5s) linear var(--delay, 0s) forwards; }
+  .scene { animation: frameInOut var(--dur, 6s) linear var(--delay, 0s) forwards; }
+  .final { animation: frameIn 6s linear var(--delay, 24s) forwards; }
+  @keyframes coverHold {
+    0% { opacity: 1; transform: scale(1); }
+    92% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(.99); }
+  }
+  @keyframes frameInOut {
+    0% { opacity: 0; transform: scale(1.03); }
+    5% { opacity: 1; transform: scale(1); }
+    92% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(.99); }
+  }
+  @keyframes frameIn {
+    0% { opacity: 0; transform: scale(1.04); }
+    8% { opacity: 1; transform: scale(1); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  body.paused * { animation-play-state: paused !important; }
+
+  .brand {
+    position: absolute; top: 42px; left: 0; right: 0;
+    text-align: center; font-size: 32px; letter-spacing: 8px;
+    color: var(--gold); font-weight: 500; z-index: 4;
+    white-space: nowrap;
+    animation: brandHold 3.5s linear 0s forwards;
+  }
+  .brand::before {
+    content: "★"; display: block; font-size: 26px; line-height: 1;
+    margin-bottom: 10px; letter-spacing: 0;
+  }
+  @keyframes brandHold {
+    0% { opacity: 1; }
+    92% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  .eyebrow { font-size: 26px; letter-spacing: 5px; color: var(--gold); margin-bottom: 24px; }
+  .bar { width: 10px; height: 150px; background: var(--gold); margin-right: 26px; flex: none; }
+  .cover-row { display: flex; align-items: stretch; }
+  .title-main { font-size: 112px; line-height: 1.08; font-weight: 900; letter-spacing: 2px; color: var(--cream); white-space: nowrap; }
+  .title-hl { font-size: 118px; line-height: 1.06; font-weight: 900; color: var(--gold); margin-top: 14px; white-space: nowrap; }
+  .title-sub { font-size: 84px; line-height: 1.1; font-weight: 900; margin-top: 12px; white-space: nowrap; }
+  .title-sub u { text-decoration-thickness: 10px; text-underline-offset: 14px; text-decoration-color: var(--gold); }
+  .lead { margin-top: 34px; font-size: 28px; color: rgba(255,246,230,.8); letter-spacing: 3px; white-space: nowrap; }
+
+  .scene { padding: 3% 3.5%; }
+  .dash { border: 3px solid var(--paper-line); background: var(--paper); box-shadow: 0 18px 60px rgba(0,0,0,.28); }
+  .sysbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 30px 34px; border-bottom: 2px solid var(--paper-line);
+  }
+  .sysname { font-size: 44px; color: var(--sys-red); letter-spacing: 3px; font-weight: 500; white-space: nowrap; }
+  .live { display: flex; align-items: center; gap: 14px; font-size: 36px; color: var(--hit-red); white-space: nowrap; }
+  .live-dot { width: 20px; height: 20px; border-radius: 50%; background: var(--hit-red); animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+  .sysmeta { padding: 20px 34px; font-size: 30px; color: var(--ink-2); border-bottom: 2px solid var(--paper-line); white-space: nowrap; }
+
+  .dhead { padding: 52px 34px 32px; }
+  .scene-tag { font-size: 34px; color: var(--hit-red); letter-spacing: 5px; font-weight: 500; }
+  .scene-title { font-size: 66px; line-height: 1.15; font-weight: 900; margin-top: 16px; color: var(--ink); white-space: nowrap; overflow: hidden; }
+  .scene-detail { font-size: 38px; line-height: 1.5; color: var(--ink-2); margin-top: 16px; white-space: nowrap; }
+
+  .list { padding: 0 34px 24px; display: flex; flex-direction: column; gap: 14px; }
+  .row {
+    display: flex; align-items: center; gap: 24px;
+    padding: 22px 24px; border: 2px solid var(--paper-line); background: var(--paper-2);
+    font-size: 38px; color: var(--ink-2);
+  }
+  .row .who { width: 150px; flex: none; color: var(--ink); }
+  .row .tm { width: 160px; flex: none; font-variant-numeric: tabular-nums; }
+  .row .rule { flex: 1; white-space: nowrap; }
+  .row.hit {
+    border: 3px solid var(--hit-red); background: #fff2f0;
+    color: var(--ink); font-weight: 500;
+  }
+  .stamp {
+    flex: none; font-size: 32px; color: #fff;
+    background: var(--hit-red); padding: 8px 20px; letter-spacing: 3px;
+    animation: stampIn .4s steps(3, end) calc(var(--delay, 0s) + 1.2s) both;
+  }
+  @keyframes stampIn { from { transform: scale(2.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .map { position: relative; height: 250px; margin: 0 34px 26px; border: 2px solid var(--paper-line); background: var(--paper-2); overflow: hidden; }
+  .map svg { width: 100%; height: 100%; }
+  .track { fill: none; stroke: #b9c0cc; stroke-width: 3; stroke-dasharray: 8 10; }
+  .track-live { fill: none; stroke: var(--hit-red); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 900; stroke-dashoffset: 900; animation: draw 4s linear calc(var(--delay, 0s) + .4s) both; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .pin { fill: #8b95a5; }
+  .lockbox { fill: none; stroke: var(--hit-red); stroke-width: 6; animation: blink 1s steps(2, end) calc(var(--delay, 0s) + 1.6s) infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  .mapscan { position: absolute; top: 0; bottom: 0; width: 3px; background: rgba(198,40,40,.45); animation: mapscan 4s linear calc(var(--delay, 0s) + .2s) both; }
+  @keyframes mapscan { from { left: 0; } to { left: 100%; } }
+  .map-label { position: absolute; left: 20px; bottom: 14px; font-size: 26px; color: var(--hit-red); letter-spacing: 2px; }
+  .area { fill: rgba(198,40,40,.16); stroke: none; animation: areaIn 4s ease-out calc(var(--delay, 0s) + .2s) both; }
+  @keyframes areaIn { from { opacity: 0; } to { opacity: 1; } }
+  .bar { fill: rgba(198,40,40,.28); animation: barIn .5s ease-out both; transform-box: fill-box; transform-origin: bottom; }
+  @keyframes barIn { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  .bar.hot { fill: var(--hit-red); }
+  .wire { fill: none; stroke: var(--hit-red); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: draw 4s linear calc(var(--delay, 0s) + .3s) both; }
+  .hot-dot { fill: var(--hit-red); animation: blink 1s steps(2, end) calc(var(--delay, 0s) + 1.4s) infinite; }
+
+  .verdict { animation: frameInOut var(--dur, 8s) linear var(--delay, 0s) forwards; }
+  .overlay { position: absolute; inset: 0; background: rgba(20,2,2,.55); z-index: 8; }
+  .modal {
+    position: absolute; left: 6%; right: 6%; top: 50%; z-index: 9;
+    transform: translateY(-50%);
+    background: var(--paper); border: 4px solid var(--hit-red);
+    box-shadow: 0 24px 80px rgba(0,0,0,.4);
+    animation: modalPop .5s cubic-bezier(.2,1.4,.4,1) calc(var(--delay, 0s) + .4s) both;
+  }
+  @keyframes modalPop { from { opacity: 0; transform: translateY(-50%) scale(.82); } to { opacity: 1; transform: translateY(-50%) scale(1); } }
+  .modal-head {
+    background: var(--hit-red); color: #fff; padding: 22px 30px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .modal-icon {
+    width: 44px; height: 44px; flex: none; border-radius: 50%;
+    background: #fff; color: var(--hit-red);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 34px; font-weight: 900; line-height: 1;
+  }
+  .modal-head-txt { font-size: 40px; font-weight: 500; letter-spacing: 4px; }
+  .modal-body { padding: 30px 32px 34px; }
+  .modal-sub { font-size: 28px; color: var(--ink-2); }
+  .modal-who { font-size: 60px; font-weight: 900; color: var(--ink); margin: 8px 0 20px; }
+  .modal-lines { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+  .modal-line {
+    display: flex; align-items: center; gap: 14px;
+    font-size: 30px; color: var(--ink); padding: 12px 18px;
+    background: var(--paper-2); border-left: 6px solid var(--hit-red);
+  }
+  .modal-line .no { color: var(--hit-red); font-weight: 900; }
+  .modal-verdict {
+    display: flex; align-items: center; justify-content: space-between;
+    border-top: 3px solid var(--paper-line); padding-top: 22px;
+  }
+  .modal-risk { font-size: 30px; color: var(--ink-2); }
+  .modal-risk b { font-size: 72px; color: var(--hit-red); font-weight: 900; }
+  .modal-badge {
+    background: var(--hit-red); color: #fff; font-size: 36px; font-weight: 900;
+    padding: 14px 30px; letter-spacing: 4px;
+  }
+
+  .metricrow { display: flex; align-items: center; gap: 30px; padding: 0 34px 28px; }
+  .metric { font-size: 140px; line-height: 1; font-weight: 900; color: var(--hit-red); }
+  .unit { font-size: 36px; color: var(--ink-2); margin-top: 10px; white-space: nowrap; }
+  .hint { flex: 1; font-size: 44px; line-height: 1.35; color: var(--ink); }
+
+  .flow { display: flex; align-items: center; gap: 18px; padding: 26px 34px; border-top: 2px solid var(--paper-line); font-size: 34px; }
+  .step { color: #aab2bf; white-space: nowrap; }
+  .step.done { color: var(--ink-2); }
+  .step.now { color: var(--hit-red); font-weight: 500; }
+  .arrow { color: #b9c0cc; }
+  .risk { margin-left: auto; color: var(--hit-red); white-space: nowrap; letter-spacing: 1px; font-weight: 500; }
+
+  .badge-wrap { text-align: center; }
+  .badge-top { font-size: 42px; letter-spacing: 10px; color: var(--gold); white-space: nowrap; }
+  .badge-main { font-size: 108px; font-weight: 900; line-height: 1.1; margin-top: 18px; color: var(--cream); white-space: nowrap; }
+  .badge-no {
+    display: inline-block; margin-top: 30px; padding: 12px 42px;
+    border: 4px solid var(--gold); color: var(--gold); font-size: 74px; font-weight: 900;
+    white-space: nowrap;
+  }
+  .cta { margin-top: 40px; font-size: 30px; color: rgba(255,246,230,.85); letter-spacing: 2px; white-space: nowrap; }
+
+  .watermark {
+    position: absolute; left: 20px; bottom: 20px;
+    font-size: 14px; color: rgba(255,246,230,.55); letter-spacing: 2px;
+    pointer-events: none; z-index: 6;
+  }
+  .helper {
+    position: absolute; right: 18px; top: 92px; z-index: 20;
+    font-size: 16px; color: rgba(255,246,230,.78);
+    background: rgba(0,0,0,.35); padding: 6px 10px; border-radius: 6px;
+    animation: helperOut .5s linear 4s forwards;
+  }
+  .helper.hidden { display: none; }
+  @keyframes helperOut { to { opacity: 0; visibility: hidden; } }
+
+  .mapscan { display: none; }
+
+  /* ===== 屏1 后台系统界面背景（让弹窗更像真实系统弹出） ===== */
+  .pw-backdrop { position: absolute; inset: 0; z-index: 0; background: #0e1622; color: #c8d2e0;
+    display: flex; flex-direction: column; overflow: hidden; }
+  .bd-top { height: 96px; flex: none; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 34px; background: #131e2e; border-bottom: 2px solid #26364d; }
+  .bd-brand { display: flex; align-items: center; gap: 16px; font-size: 30px; color: #e8eef7; letter-spacing: 2px; font-weight: 500; }
+  .bd-logo { width: 28px; height: 28px; border: 3px solid var(--gold); transform: rotate(45deg); flex: none; }
+  .bd-clock { display: flex; align-items: center; gap: 18px; font-size: 24px; color: #7d8ba3; font-variant-numeric: tabular-nums; }
+  .bd-online { display: flex; align-items: center; gap: 8px; color: #5fd0a0; }
+  .bd-online i { width: 14px; height: 14px; border-radius: 50%; background: #5fd0a0; animation: pulse 1.1s ease-in-out infinite; }
+  .bd-mainrow { flex: 1; display: flex; min-height: 0; }
+  .bd-side { width: 250px; flex: none; background: #101a28; border-right: 2px solid #26364d; padding: 28px 0; }
+  .bd-menu { padding: 22px 24px; font-size: 26px; color: #8896ad; display: flex; align-items: center; gap: 14px; }
+  .bd-menu.on { color: #fff; background: #1c2c42; border-left: 5px solid var(--hit-red); }
+  .bd-ico { width: 18px; height: 18px; border: 2px solid currentColor; opacity: .8; flex: none; }
+  .bd-content { flex: 1; padding: 30px 28px; min-width: 0; display: flex; flex-direction: column; }
+  .bd-ctitle { font-size: 34px; color: #e8eef7; font-weight: 500; margin-bottom: 8px; }
+  .bd-csub { font-size: 24px; color: #6f7e96; margin-bottom: 24px; }
+  .bd-table { border: 2px solid #26364d; background: #121e2e; }
+  .bd-th, .bd-tr { display: flex; align-items: center; padding: 0 16px; }
+  .bd-th { height: 58px; background: #18263a; font-size: 22px; color: #7d8ba3; border-bottom: 2px solid #26364d; }
+  .bd-tr { height: 72px; font-size: 25px; color: #aab8cc; border-bottom: 1px solid #1e2c3f; }
+  .bd-tr.hot { background: rgba(198,40,40,.16); color: #fff; }
+  .bd-c1 { width: 18%; } .bd-c2 { width: 30%; } .bd-c3 { width: 16%; } .bd-c4 { width: 20%; } .bd-c5 { width: 16%; }
+  .bd-tr.hot .bd-c3 { color: #ff6b6b; font-weight: 700; }
+  .bd-tag { font-size: 20px; padding: 4px 12px; border: 1px solid #3a4b64; color: #8fa0b8; }
+  .bd-tr.hot .bd-tag { border-color: var(--hit-red); color: #ff8a8a; background: rgba(198,40,40,.25); }
+  .bd-foot { height: 62px; flex: none; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 34px; background: #131e2e; border-top: 2px solid #26364d; font-size: 22px; color: #6f7e96; }
+  .bd-veil { position: absolute; inset: 0; z-index: 1; background: rgba(6,10,16,.44); pointer-events: none; }
+
+  /* ===== 屏1 预警弹窗 + 鼠标自动点击 ===== */
+  .pw-frame { justify-content: center; align-items: center; }
+  .pw-card { z-index: 2; }
+  .pw-card {
+    width: 88%; background: var(--paper); border: 4px solid var(--hit-red);
+    box-shadow: 0 26px 90px rgba(0,0,0,.45); padding: 0; position: relative;
+    opacity: 0; animation: pwPop .55s cubic-bezier(.2,1.35,.4,1) calc(var(--delay,0s) + .25s) both;
+  }
+  @keyframes pwPop { from { opacity: 0; transform: translateY(60px) scale(.86); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .pw-top { display: flex; align-items: center; gap: 16px; background: var(--hit-red); color: #fff; padding: 26px 34px; font-size: 34px; letter-spacing: 3px; }
+  .pw-dot { width: 22px; height: 22px; border-radius: 50%; background: #fff; flex: none; animation: pulse 1.1s ease-in-out infinite; }
+  .pw-body { padding: 50px 40px 44px; }
+  .pw-who { font-size: 96px; font-weight: 900; color: var(--ink); line-height: 1.1; opacity: 0;
+    animation: pwFade .45s ease-out calc(var(--delay,0s) + .9s) both; }
+  .pw-behavior { display: inline-block; margin-top: 20px; font-size: 40px; color: var(--paper); background: var(--ink-2); padding: 10px 26px; letter-spacing: 4px;
+    opacity: 0; animation: pwFade .45s ease-out calc(var(--delay,0s) + 1.3s) both; }
+  .pw-susp { margin-top: 34px; font-size: 40px; color: var(--ink-2); }
+  .pw-susp b { font-size: 100px; color: var(--hit-red); font-weight: 900; vertical-align: -6px; margin: 0 8px;
+    opacity: 0; animation: pwPop .5s cubic-bezier(.2,1.4,.4,1) calc(var(--delay,0s) + 1.7s) both; }
+  .pw-action { margin-top: 44px; display: flex; justify-content: flex-end; position: relative; min-height: 96px; }
+  .pw-btn { font-size: 40px; font-weight: 500; color: #fff; background: var(--hit-red); padding: 20px 52px; letter-spacing: 6px;
+    opacity: 0; animation: pwFade .4s ease-out calc(var(--delay,0s) + 2.2s) both, btnGray .01s linear calc(var(--delay,0s) + 4.2s) forwards; }
+  @keyframes btnGray { to { background: var(--ink-2); } }
+  .pw-cursor { position: absolute; right: 90px; bottom: -30px; width: 62px; height: 76px; z-index: 6; pointer-events: none;
+    opacity: 0; animation: cursorMove 2.6s cubic-bezier(.3,.05,.2,1) calc(var(--delay,0s) + 2.4s) both; }
+  @keyframes cursorMove {
+    0%   { opacity: 0; transform: translate(230px, 150px) rotate(-12deg); }
+    12%  { opacity: 1; }
+    62%  { opacity: 1; transform: translate(0, 0) rotate(-12deg); }
+    70%  { transform: translate(4px, 6px) rotate(-12deg) scale(.84); }
+    78%  { transform: translate(0, 0) rotate(-12deg) scale(1); }
+    100% { opacity: 1; transform: translate(0, 0) rotate(-12deg); }
+  }
+  .pw-wave { position: absolute; right: 40px; bottom: 6px; width: 60px; height: 60px; border-radius: 50%; border: 4px solid var(--hit-red);
+    opacity: 0; animation: waveOut 1s ease-out calc(var(--delay,0s) + 4.2s) forwards; }
+  @keyframes waveOut { 0% { opacity: .9; transform: scale(.4); } 100% { opacity: 0; transform: scale(2.2); } }
+  .pw-after { margin-top: 26px; font-size: 30px; color: var(--hit-red); letter-spacing: 2px; text-align: right;
+    opacity: 0; animation: pwFade .45s ease-out calc(var(--delay,0s) + 4.6s) both; }
+  @keyframes pwFade { from { opacity: 0; } to { opacity: 1; } }
+
+  /* ===== 屏2 后台预警详情 ===== */
+  .wn-row { display: flex; align-items: center; gap: 20px; padding: 20px 26px; border: 2px solid var(--paper-line); background: var(--paper-2);
+    font-size: 34px; color: var(--ink-2); margin-bottom: 12px;
+    opacity: 0; animation: pwFade .4s ease-out calc(var(--delay,0s) + var(--i,0) * .5s + .5s) both; }
+  .wn-row .k { width: 230px; flex: none; color: var(--ink-2); }
+  .wn-row .v { flex: 1; color: var(--ink); font-weight: 500; }
+  .wn-row.hot { background: #fff2f0; border-color: var(--hit-red); }
+  .wn-row.hot .v { color: var(--hit-red); }
+  .wn-row.hot .stamp { margin-left: auto; font-size: 26px; color: #fff; background: var(--hit-red); padding: 6px 16px; letter-spacing: 2px; }
+  .wn-finding { margin-top: 14px; border: 3px solid var(--hit-red); background: #fff2f0; color: var(--hit-red); font-size: 30px; padding: 18px 22px;
+    opacity: 0; animation: pwPop .5s cubic-bezier(.2,1.35,.4,1) calc(var(--delay,0s) + 4.2s) both; }
+
+  /* ===== 屏3 高危判定 ===== */
+  .hr-frame { justify-content: center; align-items: center; }
+  .hr-mark { width: 240px; height: 240px; border-radius: 50%; border: 14px solid var(--gold); color: var(--gold);
+    display: flex; align-items: center; justify-content: center; font-size: 190px; font-weight: 900; line-height: 1;
+    opacity: 0; animation: hrMark .6s cubic-bezier(.2,1.5,.4,1) calc(var(--delay,0s) + .3s) both; }
+  @keyframes hrMark { from { opacity: 0; transform: scale(.2) rotate(-25deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+  .hr-level { margin-top: 34px; font-size: 140px; font-weight: 900; color: var(--paper); letter-spacing: 16px;
+    opacity: 0; animation: hrUp .5s ease-out calc(var(--delay,0s) + 1.1s) both; }
+  .hr-headline { margin-top: 14px; font-size: 80px; font-weight: 900; color: var(--paper); background: var(--hit-red); border: 3px solid var(--gold); padding: 14px 60px; letter-spacing: 12px;
+    opacity: 0; animation: hrUp .5s ease-out calc(var(--delay,0s) + 1.7s) both; }
+  @keyframes hrUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  .hr-lines { margin-top: 40px; width: 88%; display: flex; flex-direction: column; gap: 12px; }
+  .hr-line { font-size: 32px; color: var(--cream); padding: 14px 22px; background: rgba(0,0,0,.42); border-left: 6px solid var(--gold);
+    opacity: 0; animation: hrUp .45s ease-out calc(var(--delay,0s) + 2.3s + var(--i,0) * .45s) both; }
+  .hr-score { margin-top: 34px; font-size: 34px; color: var(--gold); letter-spacing: 3px;
+    opacity: 0; animation: pwFade .5s ease-out calc(var(--delay,0s) + 4.2s) both; }
+  .hr-score b { font-size: 84px; color: var(--gold); font-weight: 900; vertical-align: -4px; margin: 0 6px; }
+
+  /* ===== 案例来源 + 模拟推演双标注（真实通报案例专用，左下角常驻） ===== */
+  .case-note { position: absolute; left: 20px; bottom: 20px; z-index: 7; max-width: 92%;
+    display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+  .case-note .src { font-size: 22px; color: rgba(255,246,230,.92); letter-spacing: 1px;
+    background: rgba(8,14,24,.55); padding: 8px 14px; border-left: 4px solid var(--gold); }
+  .case-note .sim { font-size: 20px; color: rgba(255,246,230,.78); letter-spacing: 1px;
+    background: rgba(8,14,24,.45); padding: 6px 14px; }
+  .case-note.on-red .src { color: #fff6e6; background: rgba(110,10,10,.55); }
+  .case-note.on-red .sim { color: #ffe9c9; background: rgba(110,10,10,.4); }
+  /* 有案例双标注时，隐藏屏1后台底栏，避免与左下角双标注重叠 */
+  .with-case-note .bd-foot { visibility: hidden; }
+</style>
+</head>
+<body data-total="33.5">
+<div class="stage" id="stage">
+  <div class="red-field"></div>
+  <div class="grid"></div>
+  <div class="rule-top"></div>
+  <div class="rule-bottom"></div>
+
+  <div class="brand">智策Ai纪检利器</div>
+
+  <section class="frame cover" id="cover" style="--delay:0s;--dur:3.5s;">
+    <div class="eyebrow" id="lead">AI监督系列 · 第 1 期</div>
+    <div class="cover-row">
+      <div class="bar"></div>
+      <div>
+        <div class="title-main" id="titleMain">一把手注意</div>
+        <div class="title-hl" id="titleHl">3类异常出行轨迹</div>
+        <div class="title-sub"><u id="titleSub">已自动预警</u></div>
+      </div>
+    </div>
+    <div class="lead">系统预警 · 轨迹碰撞 · 自动研判</div>
+  </section>
+
+  <div id="scenes"></div>
+
+  <section class="frame final" id="final" style="--delay:21.5s;">
+    <div class="badge-wrap">
+      <div class="badge-top">廉政预警</div>
+      <div class="badge-main" id="badgeNo">第 1 期</div>
+      <div class="cta" id="cta">让数据说话，让监督有力</div>
+    </div>
+  </section>
+
+  <div class="watermark">模拟演示 · 非真实案例</div>
+  <div class="helper hidden" id="helper">空格 暂停 / R 重播 / F 全屏 / H 显示或隐藏</div>
+</div>
+
+<script type="application/json" id="episodeData">{"episode": 6, "series": "廉政预警", "title_main": "村支书：你以为没人知道？", "title_highlight": "你违规拿钱这件事", "title_sub": "纪检后台早就预警了", "lead": "廉政预警 · 第 1 期", "cta": "基层微腐败 · 巡察一来就现形", "system_name": "智策Ai纪检利器 · 智能研判平台", "system_meta": "已接入巡察 / 账目 / 资金 / 关系图谱 · 自动留痕 · 每30秒刷新", "case_source": "真实案例来源：重庆市纪委监委 2025年8月公开通报（姓名已脱敏）", "sim_notice": "画面为模拟推演 · 非真实办案画面", "alerts": [{"tag": "占位", "title": "占位", "detail": "占位", "who": "高**", "time": "00:00", "rule": "占位", "metric": "0", "unit": "占位", "hint": "占位", "risk": "占位", "contrast": {"think": "占位", "fact": "占位", "think2": "占位", "fact2": "占位"}, "network": {"nodes": [{"x": 120, "y": 190, "label": "本人", "hot": true}], "edges": []}, "others": []}], "story": {"backdrop": {"clock": "2025-08-20 09:41:08", "title": "巡察线索 · 实时预警中心", "subtitle": "智能研判引擎 · 自动识别 · 全量数据留痕", "hot": 1, "menus": ["数据总览", "预警中心", "核查台账", "关系图谱", "资金穿透", "系统设置"], "rows": [["王**", "违规收礼", "31%", "已归档", "08:12"], ["高**", "工程牟利", "96%", "待核查", "09:41"], ["陈**", "异常支出", "44%", "核查中", "09:05"], ["张**", "集体资金", "67%", "核查中", "07:38"], ["周**", "高频消费", "28%", "已归档", "06:50"]]}, "popup": {"label": "实时预警推送 · 巡察线索自动识别", "who": "高**", "behavior": "工程牟利 · 侵占集体资金", "suspicion": "96", "btn": "查询", "after": "已调取后台数据 · 正在生成预警详情"}, "warning": {"tag": "预警详情 / 基层微腐败", "title": "村支书违规牟利预警", "rows": [["脱敏主体", "高**（重庆市某村原党支部书记）"], ["命中规则", "工程承揽谋利 + 侵占集体资金"], ["涉案金额", "67 万余元"], ["线索来源", "巡察走访 + 年度考核异常"], ["命中时间", "2025-08"], ["可疑度", "96%"]], "flow": ["线索汇聚", "立案审查", "移送司法"], "finding": "关联发现：收入与资产极不相称 · 与工程老板多笔大额转账"}, "highrisk": {"level": "高危", "headline": "建议立案", "lines": ["巡察线索与年度考核异常相互印证", "银行流水与工程老板大额转账已固定", "村级账目彻查发现侵吞集体资金证据"], "score": "96"}}, "post": {"title": "村支书：你以为没人知道？你违规拿钱这件事，纪检后台早就预警了", "alt_titles": ["村支书：你以为在小地方没人管？巡察一来，这些线全藏不住。", "村支书：你经手的工程、你拿的钱，6次转账67万余元，纪检后台早就记下了。", "村支书：你违规承揽工程那点事，重庆市纪委监委已经通报了。"], "hashtags": ["#AI反腐利器", "#纪检监督", "#廉政警示", "#村支书", "#纪律规矩"]}}</script>
+<script>
+(function () {
+  const cfg = JSON.parse(document.getElementById('episodeData').textContent);
+  const stage = document.getElementById('stage');
+  const scenes = document.getElementById('scenes');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const titleSize = t => {
+    const n = String(t || '').length;
+    return n <= 14 ? 66 : Math.max(40, Math.round(66 * 14 / n));
+  };
+
+  const lineArt = (a, delay) => {
+    const d = delay;
+    const t = a.line_type || 'curve';
+    if (t === 'gather') {
+      return '<path class="track" d="M120,340 C300,340 380,300 760,90"/>' +
+        '<path class="track" d="M120,120 C300,120 420,110 760,90"/>' +
+        '<path class="track" d="M120,230 C300,230 400,180 760,90"/>' +
+        '<path class="wire" d="M120,340 C300,340 380,300 760,90" style="--delay:' + d + 's"/>' +
+        '<path class="wire" d="M120,230 C300,230 400,180 760,90" style="--delay:' + d + 's"/>' +
+        '<circle class="hot-dot" cx="760" cy="90" r="16" style="--delay:' + d + 's"/>' +
+        '<rect class="lockbox" x="736" y="66" width="48" height="48" style="--delay:' + d + 's"/>';
+    }
+    if (t === 'fund') {
+      return '<path class="track" d="M120,80 C340,80 520,90 760,90"/>' +
+        '<path class="track" d="M120,330 C340,330 520,180 760,90"/>' +
+        '<path class="wire" d="M120,80 C340,80 520,90 760,90" style="--delay:' + d + 's"/>' +
+        '<path class="wire" d="M120,330 C340,330 520,180 760,90" style="--delay:' + d + 's"/>' +
+        '<circle class="pin" cx="120" cy="80" r="10"/>' +
+        '<circle class="pin" cx="120" cy="330" r="10"/>' +
+        '<circle class="hot-dot" cx="760" cy="90" r="16" style="--delay:' + d + 's"/>' +
+        '<rect class="lockbox" x="736" y="66" width="48" height="48" style="--delay:' + d + 's"/>';
+    }
+    if (t === 'spike') {
+      return '<path class="track" d="M120,220 L300,220 L360,220 L400,70 L440,220 L620,220 L880,220"/>' +
+        '<path class="wire" d="M120,220 L300,220 L360,220 L400,70 L440,220 L620,220 L880,220" style="--delay:' + d + 's"/>' +
+        '<circle class="hot-dot" cx="400" cy="70" r="16" style="--delay:' + d + 's"/>' +
+        '<rect class="lockbox" x="376" y="46" width="48" height="48" style="--delay:' + d + 's"/>';
+    }
+    if (t === 'bars') {
+      const vals = a.bars || [30, 55, 42, 78, 60, 88, 70];
+      let s = '<line x1="120" y1="340" x2="880" y2="340" stroke="#b9c0cc" stroke-width="2"/>';
+      vals.forEach(function (v, k) {
+        const h = Math.round(v * 3);
+        const x = 140 + k * 100;
+        s += '<rect class="bar' + (k === vals.length - 1 ? ' hot' : '') + '" x="' + x + '" y="' + (340 - h) + '" width="56" height="' + h + '" style="animation-delay:' + (parseFloat(d) + k * 0.25) + 's"/>';
+      });
+      return s;
+    }
+    if (t === 'area') {
+      return '<path class="area" d="M120,340 C260,340 320,120 460,160 S700,80 880,60 L880,340 Z" style="--delay:' + d + 's"/>' +
+        '<path class="wire" d="M120,340 C260,340 320,120 460,160 S700,80 880,60" style="--delay:' + d + 's"/>' +
+        '<circle class="hot-dot" cx="880" cy="60" r="16" style="--delay:' + d + 's"/>' +
+        '<rect class="lockbox" x="856" y="36" width="48" height="48" style="--delay:' + d + 's"/>';
+    }
+    return '<path class="track" d="' + esc(a.path) + '"/>' +
+      '<path class="track-live" d="' + esc(a.path) + '" style="--delay:' + d + 's"/>' +
+      '<circle class="pin" cx="120" cy="320" r="10"/>' +
+      '<rect class="lockbox" x="736" y="66" width="48" height="48" style="--delay:' + d + 's"/>';
+  };
+
+  document.getElementById('lead').textContent = cfg.lead || ('AI监督系列 · 第 ' + cfg.episode + ' 期');
+  document.getElementById('titleMain').textContent = cfg.title_main || '';
+  document.getElementById('titleHl').textContent = cfg.title_highlight || '';
+  document.getElementById('titleSub').textContent = cfg.title_sub || '';
+  document.getElementById('badgeNo').textContent = '第 ' + cfg.episode + ' 期';
+  document.getElementById('cta').textContent = cfg.cta || '';
+  (function () {
+    const avail = 920;
+    const initial = { titleMain: 112, titleHl: 118, titleSub: 84 };
+    const textWidth = function (el) {
+      const r = document.createRange();
+      r.selectNodeContents(el);
+      return r.getBoundingClientRect().width;
+    };
+    Object.keys(initial).forEach(function (id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      let size = initial[id];
+      el.style.fontSize = size + 'px';
+      let guard = 0;
+      while (textWidth(el) > avail && guard++ < 60 && size > 32) {
+        size -= 3;
+        el.style.fontSize = size + 'px';
+      }
+    });
+  })();
+
+
+  const story = cfg.story || {};
+  const durs = story.durations || {};
+  const popDur = durs.popup || 8, warnDur = durs.warning || 8, hrDur = durs.highrisk || 8;
+  const coverDur = 3.5;
+  const sysName = cfg.system_name || '智策Ai纪检利器 · 智能研判平台';
+  const sysMeta = cfg.system_meta || '已接入 16 类数据源 · 每 30 秒刷新 · 数据自动留痕';
+
+  /* ----- 屏1 预警弹窗 ----- */
+  const p1 = story.popup || {};
+  const popDelay = coverDur.toFixed(1);
+  const s1 = document.createElement('section');
+  s1.className = 'frame scene pw-frame';
+  s1.style.setProperty('--delay', popDelay + 's');
+  s1.style.setProperty('--dur', popDur + 's');
+
+  /* 后台系统界面背景：菜单 + 预警数据表，命中行高亮，营造"弹窗从真实后台弹出"的质感 */
+  const bd = story.backdrop || {};
+  const bdMenus = bd.menus || ['数据总览','预警中心','核查台账','关系图谱','资金穿透','系统设置'];
+  const bdMenuHtml = bdMenus.map(function (m, i) {
+    return '<div class="bd-menu' + (i === 1 ? ' on' : '') + '"><i class="bd-ico"></i>' + esc(m) + '</div>';
+  }).join('');
+  const bdRows = bd.rows || [
+    ['王**','违规宴请','31%','已归档','19:02'],
+    ['李**','网络打赏','92%','待核查','21:14'],
+    ['陈**','异常出行','44%','核查中','20:47'],
+    ['张**','亲属牟利','67%','核查中','18:30'],
+    ['周**','高频消费','28%','已归档','17:55']
+  ];
+  const bdHot = (typeof bd.hot === 'number') ? bd.hot : 1;
+  const bdRowHtml = bdRows.map(function (r, i) {
+    return '<div class="bd-tr' + (i === bdHot ? ' hot' : '') + '">' +
+      '<span class="bd-c1">' + esc(r[0]) + '</span>' +
+      '<span class="bd-c2">' + esc(r[1]) + '</span>' +
+      '<span class="bd-c3">' + esc(r[2]) + '</span>' +
+      '<span class="bd-c4"><span class="bd-tag">' + esc(r[3]) + '</span></span>' +
+      '<span class="bd-c5">' + esc(r[4]) + '</span></div>';
+  }).join('');
+
+  s1.innerHTML =
+    '<div class="pw-backdrop">' +
+      '<div class="bd-top">' +
+        '<span class="bd-brand"><i class="bd-logo"></i>' + esc(sysName) + '</span>' +
+        '<span class="bd-clock">' + esc(bd.clock || '2026-12-20 21:14:08') +
+          ' <span class="bd-online"><i></i>在线</span></span>' +
+      '</div>' +
+      '<div class="bd-mainrow">' +
+        '<div class="bd-side">' + bdMenuHtml + '</div>' +
+        '<div class="bd-content">' +
+          '<div class="bd-ctitle">' + esc(bd.title || '实时预警中心') + '</div>' +
+          '<div class="bd-csub">' + esc(bd.subtitle || '智能研判引擎 · 自动识别 · 全量数据留痕') + '</div>' +
+          '<div class="bd-table">' +
+            '<div class="bd-th">' +
+              '<span class="bd-c1">主体</span><span class="bd-c2">命中行为</span><span class="bd-c3">可疑度</span>' +
+              '<span class="bd-c4">状态</span><span class="bd-c5">时间</span>' +
+            '</div>' + bdRowHtml +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="bd-foot"><span>数据源 16 类 · 已接入</span><span>智策Ai · 模拟演示</span></div>' +
+      '<div class="bd-veil"></div>' +
+    '</div>' +
+    '<div class="pw-card" style="--delay:' + popDelay + 's">' +
+      '<div class="pw-top"><span class="pw-dot"></span><span>' + esc(p1.label || '实时预警推送') + '</span></div>' +
+      '<div class="pw-body">' +
+        '<div class="pw-who" style="--delay:' + popDelay + 's">' + esc(p1.who || '李**') + '</div>' +
+        '<div class="pw-behavior" style="--delay:' + popDelay + 's">' + esc(p1.behavior || '网络打赏') + '</div>' +
+        '<div class="pw-susp" style="--delay:' + popDelay + 's">可疑度 <b>' + esc(p1.suspicion || '92') + '</b>%</div>' +
+        '<div class="pw-action" style="--delay:' + popDelay + 's">' +
+          '<span class="pw-btn" style="--delay:' + popDelay + 's">' + esc(p1.btn || '查询') + ' ›</span>' +
+          '<span class="pw-wave" style="--delay:' + popDelay + 's"></span>' +
+          '<svg class="pw-cursor" style="--delay:' + popDelay + 's" viewBox="0 0 62 76">' +
+            '<path d="M6 4 L6 60 L20 46 L30 70 L42 64 L32 41 L52 40 Z" fill="#fff" stroke="#1a2230" stroke-width="4" stroke-linejoin="round"/>' +
+          '</svg>' +
+        '</div>' +
+        '<div class="pw-after" style="--delay:' + popDelay + 's">' + esc(p1.after || '已调取后台数据') + '</div>' +
+      '</div>' +
+    '</div>';
+  scenes.appendChild(s1);
+
+  /* ----- 屏2 后台预警详情 ----- */
+  const w2 = story.warning || {};
+  const warnDelay = (coverDur + popDur).toFixed(1);
+  const s2 = document.createElement('section');
+  s2.className = 'frame scene';
+  s2.style.setProperty('--delay', warnDelay + 's');
+  s2.style.setProperty('--dur', warnDur + 's');
+  const wRows = (w2.rows || []).map(function (r, i) {
+    const hot = String(r[1]).indexOf('%') >= 0 || i === (w2.rows.length - 1);
+    return '<div class="wn-row' + (hot ? ' hot' : '') + '" style="--delay:' + warnDelay + 's;--i:' + i + '">' +
+      '<span class="k">' + esc(r[0]) + '</span><span class="v">' + esc(r[1]) + '</span>' +
+      (hot ? '<span class="stamp">命中</span>' : '') + '</div>';
+  }).join('');
+  const wFlow = (w2.flow || []).map(function (f, i) {
+    const cls = i === 0 ? 'now' : '';
+    return '<span class="step ' + cls + '">' + esc(f) + '</span>' + (i < (w2.flow.length - 1) ? '<span class="arrow">›</span>' : '');
+  }).join('');
+  s2.innerHTML =
+    '<div class="dash">' +
+      '<div class="sysbar"><span class="sysname">' + esc(sysName) + '</span>' +
+        '<span class="live"><i class="live-dot"></i>实时预警</span></div>' +
+      '<div class="sysmeta">' + esc(sysMeta) + '</div>' +
+      '<div class="dhead"><div class="scene-tag">' + esc(w2.tag || '预警详情') + '</div>' +
+        '<div class="scene-title">' + esc(w2.title || '异常预警') + '</div></div>' +
+      '<div class="list" style="padding-top:8px">' + wRows + '</div>' +
+      '<div class="wn-finding" style="--delay:' + warnDelay + 's">' + esc(w2.finding || '') + '</div>' +
+      '<div class="flow">' + wFlow + '<span class="risk">全程留痕</span></div>' +
+    '</div>';
+  scenes.appendChild(s2);
+
+  /* ----- 屏3 高危判定 ----- */
+  const h3 = story.highrisk || {};
+  const hrDelay = (coverDur + popDur + warnDur).toFixed(1);
+  const s3 = document.createElement('section');
+  s3.className = 'frame scene hr-frame';
+  s3.style.setProperty('--delay', hrDelay + 's');
+  s3.style.setProperty('--dur', hrDur + 's');
+  s3.innerHTML =
+    '<div class="hr-mark" style="--delay:' + hrDelay + 's">!</div>' +
+    '<div class="hr-level" style="--delay:' + hrDelay + 's">' + esc(h3.level || '高危') + '</div>' +
+    '<div class="hr-headline" style="--delay:' + hrDelay + 's">' + esc(h3.headline || '建议立案') + '</div>' +
+    '<div class="hr-lines">' +
+      (h3.lines || []).map(function (ln, i) {
+        return '<div class="hr-line" style="--delay:' + hrDelay + 's;--i:' + i + '">' + esc(ln) + '</div>';
+      }).join('') +
+    '</div>' +
+    '<div class="hr-score" style="--delay:' + hrDelay + 's">综合风险 <b>' + esc(h3.score || '96') + '</b>%</div>';
+  scenes.appendChild(s3);
+
+  /* 案例来源 + 模拟推演双标注：真实通报案例专用。有 case_source 时隐藏默认水印并显示双标注。
+     深色半透明底 + 浅色字，在红底（封面/片尾）和白底（预警屏）上均可读。 */
+  const caseSource = cfg.case_source || '';
+  const simNotice = cfg.sim_notice || '画面为模拟推演 · 非真实办案画面';
+  if (caseSource) {
+    const wm = document.querySelector('.watermark');
+    if (wm) wm.style.display = 'none';
+    const notes = document.createElement('div');
+    notes.className = 'case-note';
+    notes.innerHTML = '<span class="src">' + esc(caseSource) + '</span>' +
+      '<span class="sim">' + esc(simNotice) + '</span>';
+    document.getElementById('stage').appendChild(notes);
+    document.getElementById('stage').classList.add('with-case-note');
+  }
+
+  const finalDelay = (coverDur + popDur + warnDur + hrDur).toFixed(1);
+  document.getElementById('final').style.setProperty('--delay', finalDelay + 's');
+  const total = coverDur + popDur + warnDur + hrDur + 6;
+  stage.style.setProperty('--total', total + 's');
+  document.body.setAttribute('data-total', String(total));
+
+
+
+  const helper = document.getElementById('helper');
+  document.addEventListener('keydown', e => {
+    if (e.code === 'Space') { e.preventDefault(); document.body.classList.toggle('paused'); }
+    if (e.key === 'r' || e.key === 'R') { location.reload(); }
+    if (e.key === 'f' || e.key === 'F') { if (!document.fullscreenElement) stage.requestFullscreen(); else document.exitFullscreen(); }
+    if (e.key === 'h' || e.key === 'H') { helper.classList.toggle('hidden'); }
+  });
+})();
+</script>
+</body>
+</html>

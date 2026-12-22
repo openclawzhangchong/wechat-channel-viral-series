@@ -1,29 +1,33 @@
 # 视频号继承爆款技能（wechat-channel-viral-series）
 
-一套为微信视频号「AI + 纪检监督」内容量身的自动化技能：从账号历史爆款数据中提炼规律，每次先给出 5 个候选主题供选择，选定后自动生成 **9:16 竖屏 HTML 录制页** 并渲染成 **MP4 成片**。
+一套为微信视频号「AI + 纪检监督」内容量身的自动化技能：从账号历史爆款数据中提炼规律，每次先给出 5 个候选主题供选择，选定后自动生成 **9:16 竖屏 HTML 录制页** 并渲染成 **30 秒 MP4 成片**。
 
-本仓库既是可安装的 WorkBuddy 技能包，也是一套可直接运行的独立脚本工具。
+本仓库既是可安装的 WorkBuddy 技能包，也是一套可直接运行的独立脚本工具；同时是**每期产品的归档仓库**——其他电脑 clone 后，打开 [`examples/INDEX.md`](examples/INDEX.md) 就知道生产到第几期，并能直接复用配置、文案和成片。
 
-## 效果预览
+## 当前进度
 
-视频结构：**红色党政风格封面 → 白底模拟后台预警页（主体）→ 红色片尾角标**。
+**已生产 10 期**（详细链接见 [`examples/INDEX.md`](examples/INDEX.md)）：
 
-![后台预警页示例](examples/frames/后台预警页-示例.png)
+| 阶段 | 期数 | 形态 |
+| --- | --- | --- |
+| 起步 | 01–02 | 模板 A · 三段证据预警页 |
+| 改版 | 03–04 | 后台展示增强 / 主动投案叙事 |
+| 三屏化 | 05–06 | 模板 B · 预警弹窗 → 自动查询 → 后台 → 高危；06 起为真实案例系列 |
+| 清单化 | 07–08 | 模板 C · 8 页 / 7 页巡察解读，五行封面 |
+| 案例复用 | 09–10 | 09 模板 B 发票案例；10 模板 D 同一案例改「查账追踪」叙事解疲劳 |
 
-- 第 1 期（已发布，44.5万播放 / 7630转发）——一把手注意：这3类异常出行轨迹已自动预警
-  - 成片：[examples/ep01-成片.mp4](examples/ep01-成片.mp4) · 录制页：[examples/ep01-录制页.html](examples/ep01-录制页.html) · 配置：[examples/ep01-配置.json](examples/ep01-配置.json)
-- 第 2 期——年轻干部注意：这3类饭局围猎已自动预警
-  - 成片：[examples/ep02-成片.mp4](examples/ep02-成片.mp4) · 录制页：[examples/ep02-录制页.html](examples/ep02-录制页.html) · 配置：[examples/ep02-配置.json](examples/ep02-配置.json) · 封面图：[examples/ep02-封面.png](examples/ep02-封面.png) · 发布文案：[examples/ep02-发布文案.md](examples/ep02-发布文案.md)
+第 10 期另有 **藏蓝（navy）配色试产版**：[成片](examples/ep10-藏蓝版-成片.mp4) · [封面](examples/ep10-藏蓝版-封面.png)。
 
-封面从第一帧就完整显示（无渐显），可直接截视频首帧当封面，或上传随片导出的封面 PNG，无需另做封面。每期还同时产出一份发布文案——主标题、2 个备选标题、话题标签和可直接粘贴的发布正文。
+## 四套模板
 
-## 核心思路
+- **A 三段证据屏**：`render_episode.py`，三张后台预警页 + 可选综合研判弹窗。
+- **B 三屏叙事**：`render_three_scene.py`，预警弹窗 → 自动点查询 → 后台预警 → 高危建议立案；支持真实案例双标注。
+- **C 清单解读**：`render_eight_scene.py`，任意页数、每页一种可视化，适合政策/巡察要点。
+- **D 查账追踪**：`render_trace_scene.py`，贯穿全程的 5 步进度条（扫描→比对→溯源→穿透→研判）+ 5 种侦查可视化，适合把同一真实案例换叙事形态重做。
 
-1. **继承自己账号的爆款**：不套用通用模板，而是基于本账号历史播放数据（见 `skill/references/account-and-research.md`），锁定真正跑出 10万+ 的内容形态。
-2. **每次先选主题**：生成视频前，先从候选池（`skill/references/topic-candidates.md`）挑 5 个主题给用户选，选定后才渲染。
-3. **警示三要素**：后台预警页必须有「指向性（脱敏主体+时间+规则）、命中标记（红色命中章+锁定框）、后果推进（预警命中→线索登记→核查中）」。
-4. **后台为主、曲线为辅**：中间主体是一张白底系统截图风格的后台页，轨迹曲线缩小到次要位置。
-5. **合规底线**：姓名脱敏、系统名用自有品牌（智策Ai纪检利器）、绝不出现真实机关名称或真实案例，全程保留「模拟演示 · 非真实案例」水印。
+**配色轮换**：模板 C / D 支持 `--theme crimson|navy|jade|violet|slate`（见 `skill/SKILL.md` 的 Color theme rotation）。换色只改外框主色，白底后台卡片、五行封面、双标注、片尾徽章保持不变。同一主色不连续用两期。
+
+**锁定时长与配音**：所有成片固定 30.0 秒；内置配音 28.08 秒按原速播放（不做变速），尾部补静音。
 
 ## 安装
 
@@ -41,96 +45,41 @@ cp -R skill ~/.workbuddy/skills/wechat-channel-viral-series
 
 复制后重启 WorkBuddy（或在技能设置中刷新），技能即出现在技能列表。触发词：「下一个视频发什么」「视频号爆款」「AI监督系列」「生成视频」「继承爆款」。
 
-也可直接安装打包 zip：把本仓库 release 里的 `wechat-channel-viral-series.zip` 解压到 `~/.workbuddy/skills/`。
-
 ### 作为独立脚本使用
 
-需要 Python 3.10+，并安装两个依赖：
+需要 Python 3.10+，安装依赖并准备 Edge/Chrome 与 ffmpeg：
 
 ```bash
 pip install websocket-client
 ```
-
-另外需要本机有 Edge 或 Chrome 浏览器，以及 ffmpeg（脚本会自动探测常见安装路径，找不到时用 `--browser` / `--ffmpeg` 手动指定）。
 
 ## 用法
 
-### 1. 准备配置 JSON
+```bash
+# 模板 C，墨绿主题
+python skill/scripts/render_eight_scene.py --config skill/assets/episode-08-village-inspection.json --output out.html --theme jade
 
-参考 `examples/ep01-配置.json`。一个配置包含封面文案、系统栏文案和三条预警记录：
+# 模板 D，藏蓝主题
+python skill/scripts/render_trace_scene.py --config skill/assets/episode-10-trace-scene.json --output out.html --theme navy
 
-```json
-{
-  "episode": 1,
-  "title_main": "一把手注意",
-  "title_highlight": "3类异常出行轨迹",
-  "title_sub": "已自动预警",
-  "lead": "AI监督系列 · 第 1 期",
-  "cta": "让数据说话，让监督有力",
-  "system_name": "智策Ai纪检利器 · 智能预警平台",
-  "system_meta": "已接入 16 类数据源 · 每 30 秒刷新 · 数据自动留痕",
-  "alerts": [
-    {
-      "tag": "预警 01 / 03",
-      "title": "非工作时段频繁出入同一场所",
-      "detail": "同一地点 3 次出现，均不在报备行程内",
-      "who": "李**",
-      "time": "21:42",
-      "rule": "非工作时段重复到访",
-      "metric": "3",
-      "unit": "次命中",
-      "hint": "轨迹碰撞：非工作时段重复到访",
-      "risk": "高危 96%",
-      "path": "M120,320 C260,300 300,180 460,190 S680,140 760,90",
-      "others": [{ "who": "张**", "time": "03:17", "rule": "公务卡异地消费预警" }]
-    }
-  ]
-}
+# HTML → MP4（默认原速配音，30 秒）
+python skill/scripts/render_video.py --html out.html --output out.mp4
 ```
 
-字段说明：
+录制页快捷键：`F` 全屏、`空格` 暂停/继续、`R` 重播、`H` 显示/隐藏操作提示。封面从第一帧就完整显示，可直接截首帧或随片导出的 PNG。
 
-| 字段 | 含义 |
-|------|------|
-| `episode` | 期数，用于片尾「AI监督系列 第 X 期」角标 |
-| `title_main` / `title_highlight` / `title_sub` | 封面三行大字（主标题 / 金色强调 / 副标题） |
-| `system_name` / `system_meta` | 后台页顶部系统栏名称与说明 |
-| `alerts[]` | 三段预警场景，每段 6 秒 |
-| `alerts[].who` | 脱敏姓名，如 `李**` |
-| `alerts[].time` / `rule` | 命中时间、命中规则 |
-| `alerts[].metric` / `unit` | 大数字指标，如 `3` / `次命中` |
-| `alerts[].risk` | 风险等级文案，如 `高危 96%` |
-| `alerts[].line_type` | 轨迹图形类型，按异常类型选：`gather`（多点汇聚，饭局/到访）、`fund`（双线汇合，资金代付）、`spike`（突刺折线，单次触发事件）、`bars`（柱状图，需配 `bars` 数值数组）、`area`（面积趋势）。三段必须各不相同，不要都用同一条上扬曲线 |
-| `alerts[].path` | 仅 `line_type` 为默认 `curve` 时需要的 SVG path |
-| `alerts[].others` | 对比用的次要记录（压暗显示），保持焦点唯一 |
-| `verdict`（可选） | 三段之后的"综合研判·高危预警"弹窗，把三条命中汇总到一个干部。含 `who`（脱敏姓名）、`lines`（三条命中摘要数组）、`score`（综合风险百分比数字）。弹窗停留 8 秒，不配则跳过 |
+## 每期归档（重要）
 
-### 2. 生成 HTML 录制页
+每期交付后运行归档脚本，把成片、封面、录制页、配置、文案复制进 `examples/` 并更新 [`examples/INDEX.md`](examples/INDEX.md)：
 
 ```bash
-python skill/scripts/render_episode.py \
-  --config examples/ep01-配置.json \
-  --output my-episode.html
+python skill/scripts/archive_episode.py \
+  --output-dir "C:/Users/Administrator/WorkBuddy/2026-12-19-08-04-15/output" \
+  --repo-dir "C:/path/to/wechat-channel-viral-series" \
+  --episode 11 --title "标题" --template D --theme navy
 ```
 
-产出一个**完全离线、无外部依赖**的 9:16 竖屏网页。浏览器打开后可手动录屏：
-
-- `F` 全屏
-- `空格` 暂停/继续
-- `R` 重播
-- `H` 显示/隐藏操作提示（默认隐藏，不会拍进画面）
-
-### 3. 渲染 MP4 成片
-
-```bash
-pip install websocket-client
-python skill/scripts/render_video.py \
-  --html my-episode.html \
-  --output my-episode.mp4 \
-  --fps 12
-```
-
-脚本通过浏览器调试协议把 CSS 动画逐帧定格截图（默认 1080×1920），再用 ffmpeg 编码成 H.264 MP4。时长从配置自动读取（封面 3.5s + 每段 6s + 片尾 6s）。
+脚本只准备文件，**不会自动 git commit/push**——确认无误后由使用者手动提交推送。其他电脑 `git pull` 即可看到最新期数和素材。
 
 ## 目录结构
 
@@ -138,28 +87,20 @@ python skill/scripts/render_video.py \
 .
 ├── README.md                      本说明
 ├── LICENSE                        MIT 许可证
-├── skill/                         可安装的 WorkBuddy 技能
-│   ├── SKILL.md                   技能定义与使用流程
-│   ├── assets/
-│   │   ├── video-template.html    9:16 竖屏动画模板
-│   │   └── episode-01.json        配置样例
-│   ├── references/
-│   │   ├── account-and-research.md   账号属性与爆款调研
-│   │   ├── topic-candidates.md       五主题候选池
-│   │   └── caption-guide.md          标题与话题生成规范
-│   └── scripts/
-│       ├── render_episode.py      配置 → HTML + 发布文案
-│       └── render_video.py        HTML → MP4
-└── examples/                      第 1 期完整范例
-    ├── ep01-配置.json
-    ├── ep01-录制页.html
-    ├── ep01-成片.mp4
-    └── frames/后台预警页-示例.png
+├── examples/                      每期产品归档
+│   ├── INDEX.md                   期数索引（先看这个）
+│   ├── epNN-成片.mp4 / 封面.png / 录制页.html / 配置.json / 发布文案.md
+│   └── frames/                    示例帧
+└── skill/                         可安装的 WorkBuddy 技能
+    ├── SKILL.md                   技能定义、四模板、配色轮换、真实案例规则
+    ├── assets/                    模板、配音、各期配置样例
+    ├── references/                账号数据、候选池、真实案例库、八小时外红线库
+    └── scripts/                   四个渲染器 + 视频渲染器 + 主题库 + 归档脚本
 ```
 
 ## 合规声明
 
-本项目为自媒体内容创作工具，所有预警数据、人物姓名、单位名称均为**模拟演示**，不代表任何真实案件或真实系统。使用者不得将生成内容冒充为真实执纪执法机关的系统界面或真实案例，发布时应保留「模拟演示 · 非真实案例」标识并自行承担相应责任。
+本项目为自媒体内容创作工具。纯演示期数的预警数据、人物姓名、单位名称均为**模拟演示**，不代表任何真实案件或真实系统。真实案例系列只采用官方公开通报，姓名脱敏、保留省市但避开可反查的区县镇村，视频全程保留「真实案例来源…」与「画面为模拟推演 · 非真实办案画面」双标注。不得将生成内容冒充为真实执纪执法机关的系统界面，发布时自行承担相应责任。
 
 ## License
 

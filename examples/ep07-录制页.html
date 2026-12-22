@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>廉政预警 · 巡察八处</title>
+<style>
+:root{
+  --red:#a11212;--red-dark:#6d0b0b;--gold:#f0c96a;--cream:#fff6e6;
+  --paper:#ffffff;--paper-2:#f3f5f8;--line:#d8dee8;--ink:#1a2230;--ink-2:#5a6472;
+  --sys-red:#9e1414;--hit:#c62828;--ok:#1f7a4d;--gold-2:#e8b84b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+body{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;color:var(--cream)}
+.stage{position:absolute;top:50%;left:50%;width:min(100vw,calc(100vh*9/16));height:min(100vh,calc(100vw*16/9));
+  transform:translate(-50%,-50%);background:var(--red);overflow:hidden}
+.red-field{position:absolute;inset:0;background:linear-gradient(180deg,var(--red) 0%,var(--red-dark) 100%)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:54px 54px}
+.rule-t,.rule-b{position:absolute;left:0;right:0;height:6px;background:var(--gold);z-index:9}
+.rule-t{top:0}.rule-b{bottom:0}
+.frame{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:4% 5%;
+  opacity:0;z-index:3;animation:frameIO var(--dur) linear var(--delay) both}
+@keyframes frameIO{0%{opacity:0;transform:scale(1.02)}4%{opacity:1;transform:scale(1)}94%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.99)}}
+body.paused *{animation-play-state:paused!important}
+
+/* 封面 */
+.brand{position:absolute;top:40px;left:0;right:0;text-align:center;font-size:30px;letter-spacing:8px;color:var(--gold);z-index:4;
+  animation:covHold 3.5s linear 0s both}
+.brand::before{content:"★";display:block;font-size:24px;margin-bottom:8px}
+@keyframes covHold{0%{opacity:1}92%{opacity:1}100%{opacity:0}}
+.cover{animation:covHold 3.5s linear 0s both}
+.eye{font-size:26px;letter-spacing:5px;color:var(--gold);margin-bottom:20px}
+.c-row{display:flex;align-items:stretch}
+.c-bar{width:10px;background:var(--gold);margin-right:24px;flex:none}
+.t-main{font-size:112px;line-height:1.08;font-weight:900;letter-spacing:2px;white-space:nowrap}
+.t-hl{font-size:118px;line-height:1.06;font-weight:900;color:var(--gold);margin-top:12px;white-space:nowrap}
+.t-sub{font-size:84px;line-height:1.1;font-weight:900;margin-top:10px;white-space:nowrap}
+.t-sub u{text-decoration-thickness:9px;text-underline-offset:12px;text-decoration-color:var(--gold)}
+.lead{margin-top:30px;font-size:28px;color:rgba(255,246,230,.85);letter-spacing:3px;white-space:nowrap}
+
+/* 场景通用 */
+.scene-in{width:100%}
+.s-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;
+  animation:sIn .6s ease-out calc(var(--delay) + .05s) both}
+.s-sys{font-size:26px;color:rgba(255,246,230,.85);letter-spacing:2px}
+.s-no{font-size:44px;font-weight:900;color:var(--gold)}.s-no span{font-size:22px;color:rgba(255,246,230,.6)}
+.s-sub{font-size:32px;color:var(--gold-2);letter-spacing:3px;margin-bottom:8px;
+  animation:sIn .6s ease-out calc(var(--delay) + .18s) both}
+.s-title{font-size:58px;font-weight:900;line-height:1.2;letter-spacing:1px;margin-bottom:22px;
+  animation:sIn .6s ease-out calc(var(--delay) + .3s) both}
+@keyframes sIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+.dash{background:var(--paper);border:3px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.3);color:var(--ink);
+  animation:dIn .55s ease-out calc(var(--delay) + .45s) both}
+@keyframes dIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+.d-bar{display:flex;align-items:center;justify-content:space-between;padding:20px 30px;border-bottom:2px solid var(--line);
+  font-size:24px;color:var(--ink-2)}
+.d-live{color:var(--hit);font-weight:700}.d-live i{display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--hit);margin-right:10px;
+  animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.d-body{padding:34px 30px 26px;min-height:760px}
+.d-finding{display:flex;align-items:center;gap:18px;padding:26px 30px;background:#fff4f4;border-top:3px solid var(--hit);
+  font-size:32px;font-weight:800;color:var(--ink);animation:sIn .5s ease-out calc(var(--delay) + 3.4s) both}
+.f-flag{background:var(--hit);color:#fff;font-size:26px;padding:8px 18px;letter-spacing:3px;flex:none}
+.viz{width:100%}
+
+/* 页1 地块网格 */
+.grid-cells{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.g-cell{aspect-ratio:1.35;background:#e6efe9;border:2px solid #c4d6cb;border-radius:6px;
+  animation:cellPop .4s ease-out calc(var(--delay) + var(--d)) both}
+.g-cell.hot{background:#f7d9d9;border-color:var(--hit);box-shadow:inset 0 0 0 3px rgba(198,40,40,.15)}
+@keyframes cellPop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+.grid-legend{display:flex;gap:34px;margin-top:18px;font-size:24px;color:var(--ink-2)}
+.sw{display:inline-block;width:22px;height:22px;border-radius:4px;margin-right:8px;vertical-align:-3px}
+.sw.ok{background:#e6efe9;border:2px solid #c4d6cb}.sw.bad{background:#f7d9d9;border:2px solid var(--hit)}
+.g-mets{display:flex;gap:16px;margin-top:30px}
+.g-met{flex:1;background:var(--paper-2);border:2px solid var(--line);padding:20px 16px;text-align:center}
+.g-met span{display:block;font-size:24px;color:var(--ink-2);margin-bottom:8px}
+.g-met b{font-size:36px;color:var(--ink)}.g-met b.bad{color:var(--hit)}
+
+/* 页2 名单比对 */
+.tbl-note{font-size:24px;color:var(--ink-2);margin-bottom:18px}
+.tbl{width:100%;border-collapse:collapse;font-size:30px}
+.tbl th{background:var(--sys-red);color:#fff;padding:16px 12px;text-align:left;font-size:26px;font-weight:600}
+.tbl td{padding:22px 12px;border-bottom:2px solid var(--line)}
+.tbl tr{animation:rowSlide .5s ease-out calc(var(--delay) + var(--d)) both}
+.tbl tr.hot{background:#fff1f1}
+@keyframes rowSlide{from{opacity:0;transform:translateX(46px)}to{opacity:1;transform:translateX(0)}}
+.tag{padding:8px 16px;border-radius:6px;font-size:26px;font-weight:700}
+.tag.ok{background:#e7f4ec;color:var(--ok)}.tag.bad{background:var(--hit);color:#fff}
+
+/* 页3 合同卡片 */
+.ct-list{display:flex;flex-direction:column;gap:22px}
+.ct-card{border:3px solid var(--line);border-left:12px solid var(--hit);background:var(--paper-2);padding:26px 28px;
+  animation:cardFlip .5s ease-out calc(var(--delay) + var(--d)) both}
+@keyframes cardFlip{from{opacity:0;transform:perspective(600px) rotateX(-28deg) translateY(20px)}to{opacity:1;transform:none}}
+.ct-t{font-size:38px;font-weight:900;color:var(--ink);margin-bottom:12px}
+.ct-m{font-size:30px;color:var(--ink-2);margin-bottom:10px}
+.ct-f{display:inline-block;font-size:26px;font-weight:700;padding:8px 16px;border-radius:6px}
+.ct-f.bad{background:#fdecec;color:var(--hit)}
+
+/* 页4 走访时间轴 */
+.viz-timeline{position:relative;padding-top:60px}
+.tl-line{position:absolute;left:8%;right:8%;top:96px;height:4px;background:var(--line)}
+.tl-nodes{display:flex;justify-content:space-between;position:relative}
+.tl-node{width:23%;text-align:center;animation:tlPop .45s ease-out calc(var(--delay) + var(--d)) both}
+@keyframes tlPop{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.tl-dot{width:40px;height:40px;border-radius:50%;background:var(--ok);margin:0 auto 20px;border:6px solid #fff;box-shadow:0 0 0 3px var(--ok)}
+.tl-node.hot .tl-dot{background:var(--hit);box-shadow:0 0 0 3px var(--hit)}
+.tl-t{font-size:30px;font-weight:800;color:var(--ink);margin-bottom:8px}
+.tl-s{font-size:26px;font-weight:700}.tl-s.ok{color:var(--ok)}.tl-s.hot{color:var(--hit)}
+
+/* 页5 材料现场对照 */
+.viz-split{display:flex;align-items:stretch;gap:18px}
+.sp-col{flex:1;background:var(--paper-2);border:3px solid var(--line);padding:26px 22px}
+.sp-left{animation:spLeft .55s ease-out calc(var(--delay) + .6s) both}
+.sp-right{animation:spRight .55s ease-out calc(var(--delay) + .6s) both}
+@keyframes spLeft{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes spRight{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+.sp-h{font-size:36px;font-weight:900;text-align:center;padding-bottom:18px;border-bottom:3px solid var(--line);margin-bottom:20px}
+.sp-h.ok{color:var(--ok)}.sp-h.bad{color:var(--hit)}
+.sp-col ul{list-style:none;margin:0;padding:0}
+.sp-col li{font-size:30px;padding:16px 0;border-bottom:2px dashed var(--line);color:var(--ink);
+  animation:sIn .4s ease-out calc(var(--delay) + var(--d)) both}
+.sp-right li{color:var(--hit);font-weight:700}
+.sp-vs{align-self:center;font-size:30px;font-weight:900;color:var(--gold-2)}
+
+/* 页6 资金流 */
+.fl-row{display:flex;align-items:flex-start;justify-content:space-between;padding-top:20px}
+.fl-node{width:22%;text-align:center;background:var(--paper-2);border:3px solid var(--line);padding:24px 12px;
+  animation:flPop .45s ease-out calc(var(--delay) + var(--d)) both}
+@keyframes flPop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+.fl-node.hot{border-color:var(--hit);background:#fff1f1}
+.fl-t{font-size:30px;font-weight:900;color:var(--ink);margin-bottom:8px}
+.fl-node.hot .fl-t{color:var(--hit)}
+.fl-s{font-size:26px;color:var(--ink-2)}
+.fl-arrow{width:6%;height:4px;background:var(--gold-2);margin-top:60px;position:relative;
+  animation:flLine .4s ease-out calc(var(--delay) + var(--d)) both}
+@keyframes flLine{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:scaleX(1)}}
+
+/* 页7 柱状图 */
+.viz-bars{padding-top:30px}
+.bar-items{display:flex;align-items:flex-end;justify-content:space-around;height:560px;border-bottom:4px solid var(--line)}
+.bar-item{width:21%;text-align:center;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.bar-val{font-size:30px;font-weight:900;margin-bottom:8px}.bar-val.ok{color:var(--ink-2)}.bar-val.hot{color:var(--hit)}
+.bar-track{height:400px;display:flex;align-items:flex-end;justify-content:center}
+.bar-fill{width:72%;background:#7fa98d;border-radius:8px 8px 0 0;
+  animation:barGrow .6s cubic-bezier(.2,.8,.3,1) calc(var(--delay) + var(--d)) both}
+.bar-fill.hot{background:var(--hit)}
+@keyframes barGrow{from{height:0!important;opacity:.3}to{opacity:1}}
+.bar-lab{font-size:26px;color:var(--ink);margin-top:16px;line-height:1.3}
+
+/* 页8 整改回头看 */
+.rc-list{display:flex;flex-direction:column;gap:14px}
+.rc-item{display:flex;align-items:center;gap:22px;background:var(--paper-2);border:2px solid var(--line);padding:22px 26px;
+  animation:rcIn .45s ease-out calc(var(--delay) + var(--d)) both}
+@keyframes rcIn{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:translateX(0)}}
+.rc-item.hot{border-color:var(--hit);background:#fff1f1}
+.rc-mark{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:36px;font-weight:900;color:#fff;background:var(--ok);flex:none}
+.rc-item.hot .rc-mark{background:var(--hit)}
+.rc-t{font-size:34px;font-weight:800;color:var(--ink);flex:1}
+.rc-s{font-size:28px;font-weight:700}.rc-s.ok{color:var(--ok)}.rc-s.hot{color:var(--hit)}
+
+/* 片尾 */
+.final{align-items:center;text-align:center;animation:finHold 6s linear var(--delay) both}
+@keyframes finHold{0%{opacity:0}8%{opacity:1}100%{opacity:1}}
+.fin-eye{font-size:34px;letter-spacing:12px;color:var(--gold)}
+.fin-num{font-size:150px;font-weight:900;color:var(--cream);line-height:1.15;margin:10px 0}
+.fin-cta{font-size:40px;color:var(--gold-2);letter-spacing:3px}
+.note{position:absolute;left:5%;right:5%;bottom:24px;z-index:8;font-size:21px;color:rgba(255,246,230,.82);line-height:1.5}
+.note b{color:var(--gold)}
+</style></head>
+<body data-total="57.5">
+<div class="stage">
+  <div class="red-field"></div><div class="grid"></div>
+  <div class="rule-t"></div><div class="rule-b"></div>
+  <div class="brand">智策Ai纪检利器</div>
+
+  <div class="frame cover">
+    <div class="c-row"><div class="c-bar"></div><div>
+      <div class="eye" id="eye">廉政预警</div>
+      <div class="t-main" id="tMain">中央农村工作会议定调</div>
+      <div class="t-hl" id="tHl">巡察盯这八处</div>
+      <div class="t-sub" id="tSub"><u>明年下村 照着查</u></div>
+      <div class="lead">会议定方向 · 巡察抓落实 · 八条对着查</div>
+    </div></div>
+  </div>
+
+  <div class="frame scene" style="--delay:3.5s;--dur:6s">
+    <div class="scene-in">
+      <div class="s-head">
+        <div class="s-sys">高标准农田管护台账 · 智能核验</div>
+        <div class="s-no">01<span>/08</span></div>
+      </div>
+      <div class="s-sub">盯第一处 · 高标准农田</div>
+      <div class="s-title">建成没建成，建成没人管</div>
+      <div class="dash">
+        <div class="d-bar"><span class="d-live"><i></i>实时核验</span><span>自动留痕 · 不可删除</span></div>
+        <div class="d-body">
+    <div class="viz viz-grid">
+      <div class="grid-wrap"><div class="grid-cells"><div class="g-cell " style="--d:0.60s"></div><div class="g-cell " style="--d:0.69s"></div><div class="g-cell hot" style="--d:0.78s"></div><div class="g-cell " style="--d:0.87s"></div><div class="g-cell " style="--d:0.96s"></div><div class="g-cell " style="--d:1.05s"></div><div class="g-cell " style="--d:1.14s"></div><div class="g-cell hot" style="--d:1.23s"></div><div class="g-cell " style="--d:1.32s"></div><div class="g-cell " style="--d:1.41s"></div><div class="g-cell " style="--d:1.50s"></div><div class="g-cell hot" style="--d:1.59s"></div><div class="g-cell " style="--d:1.68s"></div><div class="g-cell " style="--d:1.77s"></div><div class="g-cell " style="--d:1.86s"></div><div class="g-cell " style="--d:1.95s"></div><div class="g-cell hot" style="--d:2.04s"></div><div class="g-cell " style="--d:2.13s"></div><div class="g-cell " style="--d:2.22s"></div><div class="g-cell " style="--d:2.31s"></div><div class="g-cell " style="--d:2.40s"></div><div class="g-cell hot" style="--d:2.49s"></div><div class="g-cell " style="--d:2.58s"></div><div class="g-cell " style="--d:2.67s"></div></div>
+        <div class="grid-legend"><span><i class="sw ok"></i>已建且在管</span><span><i class="sw bad"></i>建成即失管</span></div>
+      </div>
+      <div class="g-mets"><div class="g-met"><span>建成面积</span><b class="">12.6万亩</b></div><div class="g-met"><span>管护经费</span><b class="bad">未落实</b></div><div class="g-met"><span>失管地块</span><b class="bad">5 处</b></div></div>
+    </div></div>
+        <div class="d-finding"><span class="f-flag">命中</span>命中：建成即失管 —— 渠不通、无人管、经费无着落</div>
+      </div>
+    </div>
+  </div>
+  <div class="frame scene" style="--delay:9.5s;--dur:6s">
+    <div class="scene-in">
+      <div class="s-head">
+        <div class="s-sys">惠农补贴发放比对 · 户籍+土地台账碰撞</div>
+        <div class="s-no">02<span>/08</span></div>
+      </div>
+      <div class="s-sub">盯第二处 · 惠农补贴</div>
+      <div class="s-title">补贴发得准不准，一比对就出来</div>
+      <div class="dash">
+        <div class="d-bar"><span class="d-live"><i></i>实时核验</span><span>自动留痕 · 不可删除</span></div>
+        <div class="d-body">
+    <div class="viz viz-roster">
+      <div class="tbl-note">名单 × 户籍 × 土地台账 三方碰撞</div>
+      <table class="tbl"><thead><tr><th>脱敏主体</th><th>承包面积</th><th>补贴金额</th><th>核验结果</th></tr></thead><tbody><tr class="" style="--d:0.70s"><td>王**</td><td>4.2 亩</td><td>3360 元</td><td><span class="tag ok">正常</span></td></tr><tr class="hot" style="--d:1.15s"><td>李**</td><td>18.6 亩</td><td>14880 元</td><td><span class="tag bad">面积不符</span></td></tr><tr class="hot" style="--d:1.60s"><td>赵**</td><td>6.0 亩</td><td>4800 元</td><td><span class="tag bad">已迁走仍领</span></td></tr><tr class="" style="--d:2.05s"><td>孙**</td><td>3.5 亩</td><td>2800 元</td><td><span class="tag ok">正常</span></td></tr></tbody></table>
+    </div></div>
+        <div class="d-finding"><span class="f-flag">命中</span>命中：优亲厚友 · 去世迁走仍领 · 面积对不上</div>
+      </div>
+    </div>
+  </div>
+  <div class="frame scene" style="--delay:15.5s;--dur:6s">
+    <div class="scene-in">
+      <div class="s-head">
+        <div class="s-sys">集体资产资源 · 合同穿透核查</div>
+        <div class="s-no">03<span>/08</span></div>
+      </div>
+      <div class="s-sub">盯第三处 · 集体资产</div>
+      <div class="s-title">土地流转、资产处置、收益分配</div>
+      <div class="dash">
+        <div class="d-bar"><span class="d-live"><i></i>实时核验</span><span>自动留痕 · 不可删除</span></div>
+        <div class="d-body"><div class="viz viz-contracts"><div class="ct-list"><div class="ct-card" style="--d:0.60s"><div class="ct-t">长期低价承包</div><div class="ct-m">30 年 · 每亩 80 元</div><div class="ct-f bad">明显低于市场价</div></div><div class="ct-card" style="--d:1.30s"><div class="ct-t">到期未收回</div><div class="ct-m">2021 到期 · 仍占用</div><div class="ct-f bad">无续约手续</div></div><div class="ct-card" style="--d:2.00s"><div class="ct-t">收入未入账</div><div class="ct-m">集体收入 48 万</div><div class="ct-f bad">账上无记录</div></div></div></div></div>
+        <div class="d-finding"><span class="f-flag">命中</span>命中：低价承包 · 到期不收回 · 收入不入账</div>
+      </div>
+    </div>
+  </div>
+  <div class="frame scene" style="--delay:21.5s;--dur:6s">
+    <div class="scene-in">
+      <div class="s-head">
+        <div class="s-sys">常态化帮扶 · 走访轨迹核验</div>
+        <div class="s-no">04<span>/08</span></div>
+      </div>
+      <div class="s-sub">盯第四处 · 常态化帮扶</div>
+      <div class="s-title">台账漂不漂亮，走访问一句就清楚</div>
+      <div class="dash">
+        <div class="d-bar"><span class="d-live"><i></i>实时核验</span><span>自动留痕 · 不可删除</span></div>
+        <div class="d-body"><div class="viz viz-timeline"><div class="tl-line"></div><div class="tl-nodes"><div class="tl-node ok" style="--d:0.50s"><div class="tl-dot"></div><div class="tl-t">监测识别</div><div class="tl-s ok">已覆盖</div></div><div class="tl-node ok" style="--d:1.30s"><div class="tl-dot"></div><div class="tl-t">措施到户</div><div class="tl-s ok">已录入</div></div><div class="tl-node hot" style="--d:2.10s"><div class="tl-dot"></div><div class="tl-t">实地走访</div><div class="tl-s hot">未到户</div></div><div class="tl-node hot" style="--d:2.90s"><div class="tl-dot"></div><div class="tl-t">返贫排查</div><div class="tl-s hot">走过场</div></div></div></div></div>
+        <div class="d-finding"><span class="f-flag">命中</span>命中：台账漂亮 · 走访没到户 · 措施悬空</div>
+      </div>
+    </div>
+  </div>
+  <div class="frame scene" style="--delay:27.5s;--dur:6s">
+    <div class="scene-in">
+      <div class="s-head">
+        <div class="s-sys">民生项目 · 材料与现场双核验</div>
+        <div class="s-no">05<span>/08</span></div>
+      </div>
+      <div class="s-sub">盯第五处 · 改厕垃圾</div>
+      <div class="s-title">民生小事，材料与现场两头对</div>
+      <div class="dash">
+        <div class="d-bar"><span class="d-live"><i></i>实时核验</span><span>自动留痕 · 不可删除</span></div>
+        <div class="d-body">
+    <div class="viz viz-split">
+      <div class="sp-col sp-left"><div class="sp-h ok">材料台账</div><ul><li style="--d:0.70s">完成率 100%</li><li style="--d:1.05s">资料齐全</li><li style="--d:1.40s">迎检到位</li></ul></div>
+      <div class="sp-vs">VS</div>
+      <div class="sp-col sp-right"><div class="sp-h bad">现场核实</div><ul><li style="--d:0.90s">改厕未用</li><li style="--d:1.25s">垃圾围村</li><li style="--d:1.60s">建完没人管</li></ul></div>
+    </div></div>
+        <div class="d-finding"><span class="f-flag">命中</span>命中：突击做样子 · 建完不能长期用</div>
+      </div>
+    </div>
+  </div>
+  <div class="frame scene" style="--delay:33.5s;--dur:6s">
+    <div class="scene-in">
+      <div class="s-head">
+        <div class="s-sys">农田水利项目 · 资金穿透+招标核验</div>
+        <div class="s-no">06<span>/08</span></div>
+      </div>
+      <div class="s-sub">盯第六处 · 项目招投标</div>
+      <div class="s-title">资金一多，拆标避门槛就来了</div>
+      <div class="dash">
+        <div class="d-bar"><span class="d-live"><i></i>实时核验</span><span>自动留痕 · 不可删除</span></div>
+        <div class="d-body"><div class="viz viz-flow"><div class="fl-row"><div class="fl-node ok" style="--d:0.50s"><div class="fl-t">财政拨款</div><div class="fl-s">860 万</div></div><div class="fl-arrow" style="--d:1.00s"></div><div class="fl-node ok" style="--d:1.40s"><div class="fl-t">项目立项</div><div class="fl-s">农田水利</div></div><div class="fl-arrow" style="--d:1.90s"></div><div class="fl-node hot" style="--d:2.30s"><div class="fl-t">分段拆解</div><div class="fl-s">拆成 4 段</div></div><div class="fl-arrow" style="--d:2.80s"></div><div class="fl-node hot" style="--d:3.20s"><div class="fl-t">规避招标</div><div class="fl-s">每段低于门槛</div></div></div></div></div>
+        <div class="d-finding"><span class="f-flag">命中</span>命中：拆标避门槛 · 验收走过场 · 账实不符</div>
+      </div>
+    </div>
+  </div>
+  <div class="frame scene" style="--delay:39.5s;--dur:6s">
+    <div class="scene-in">
+      <div class="s-head">
+        <div class="s-sys">乡风治理 · 举措落地核验</div>
+        <div class="s-no">07<span>/08</span></div>
+      </div>
+      <div class="s-sub">盯第七处 · 乡风治理</div>
+      <div class="s-title">高额彩礼、大操大办，真抓才见效</div>
+      <div class="dash">
+        <div class="d-bar"><span class="d-live"><i></i>实时核验</span><span>自动留痕 · 不可删除</span></div>
+        <div class="d-body"><div class="viz viz-bars"><div class="bar-items"><div class="bar-item"><div class="bar-val ok">92</div><div class="bar-track"><div class="bar-fill ok" style="height:312px;--d:0.60s"></div></div><div class="bar-lab">高额彩礼宣传</div></div><div class="bar-item"><div class="bar-val hot">26</div><div class="bar-track"><div class="bar-fill hot" style="height:88px;--d:0.95s"></div></div><div class="bar-lab">具体举措</div></div><div class="bar-item"><div class="bar-val hot">20</div><div class="bar-track"><div class="bar-fill hot" style="height:68px;--d:1.30s"></div></div><div class="bar-lab">群众认可度</div></div><div class="bar-item"><div class="bar-val hot">32</div><div class="bar-track"><div class="bar-fill hot" style="height:108px;--d:1.65s"></div></div><div class="bar-lab">大操大办治理</div></div></div></div></div>
+        <div class="d-finding"><span class="f-flag">命中</span>命中：只听汇报 · 没举措 · 群众不认</div>
+      </div>
+    </div>
+  </div>
+  <div class="frame scene" style="--delay:45.5s;--dur:6s">
+    <div class="scene-in">
+      <div class="s-head">
+        <div class="s-sys">上轮整改 · 逐条回头看</div>
+        <div class="s-no">08<span>/08</span></div>
+      </div>
+      <div class="s-sub">盯第八处 · 整改回头看</div>
+      <div class="s-title">老问题改了又犯，最伤公信力</div>
+      <div class="dash">
+        <div class="d-bar"><span class="d-live"><i></i>实时核验</span><span>自动留痕 · 不可删除</span></div>
+        <div class="d-body"><div class="viz viz-recall"><div class="rc-list"><div class="rc-item ok" style="--d:0.50s"><span class="rc-mark">✓</span><span class="rc-t">惠农补贴</span><span class="rc-s ok">已整改</span></div><div class="rc-item ok" style="--d:1.00s"><span class="rc-mark">✓</span><span class="rc-t">集体资产</span><span class="rc-s ok">已整改</span></div><div class="rc-item hot" style="--d:1.50s"><span class="rc-mark">↺</span><span class="rc-t">工程招标</span><span class="rc-s hot">改了又犯</span></div><div class="rc-item ok" style="--d:2.00s"><span class="rc-mark">✓</span><span class="rc-t">改厕垃圾</span><span class="rc-s ok">已整改</span></div><div class="rc-item hot" style="--d:2.50s"><span class="rc-mark">↺</span><span class="rc-t">帮扶台账</span><span class="rc-s hot">数字整改</span></div></div></div></div>
+        <div class="d-finding"><span class="f-flag">命中</span>命中：纸面整改 · 数字整改 · 改了又犯</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="frame final" style="--delay:51.5s">
+    <div class="fin-eye">廉政预警</div>
+    <div class="fin-num">第 7 期</div>
+    <div class="fin-cta">方向定了，就看谁把它当成真事去办</div>
+  </div>
+<div class="note"><b>会议定方向 · 巡察抓落实</b><br>画面为模拟演示 · 非真实办案画面</div>
+</div>
+<script>
+(function(){
+  var avail=920, init={tMain:112,tHl:118,tSub:84};
+  function w(el){var r=document.createRange();r.selectNodeContents(el);return r.getBoundingClientRect().width;}
+  Object.keys(init).forEach(function(id){
+    var el=document.getElementById(id); if(!el)return; var s=init[id]; el.style.fontSize=s+'px';
+    var g=0; while(w(el)>avail && g++<60 && s>34){s-=3;el.style.fontSize=s+'px';}
+  });
+})();
+</script>
+</body></html>
