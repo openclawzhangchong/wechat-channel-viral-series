@@ -57,7 +57,8 @@ def update_index(repo, ep, title, template, theme):
             break
     else:
         lines.append(row)
-    idx.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+    with open(idx, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("\n".join(lines).rstrip() + "\n")
     return idx
 
 
@@ -85,7 +86,10 @@ def main():
             missing.append("%s%s" % (label, ext))
             continue
         dst = ex / ("ep%02d-%s%s" % (a.episode, label, ext))
-        shutil.copy2(src, dst)
+        if ext in (".html", ".json", ".md"):
+            dst.write_bytes(src.read_bytes().replace(b"\r\n", b"\n"))
+        else:
+            shutil.copy2(src, dst)
         copied.append("%s -> %s (%.1f MB)" % (src.name, dst.name, dst.stat().st_size / 1048576))
 
     idx = update_index(repo, a.episode, a.title or "（待补标题）", a.template, a.theme)
