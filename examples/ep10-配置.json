@@ -6,10 +6,10 @@
   "page_dur": 4.5,
   "final_dur": 5.0,
   "cover_lines": [
-    {"text": "一张发票", "size": 56, "tone": "dim", "gap": 0},
-    {"text": "抬头不符", "size": 96, "tone": "white", "gap": 14},
-    {"text": "牵出村干部", "size": 140, "tone": "gold", "gap": 10},
-    {"text": "巡察查账 · 顺藤摸瓜", "size": 62, "tone": "white", "gap": 24},
+    {"text": "一张发票", "size": 142, "tone": "white", "gap": 0},
+    {"text": "抬头不符", "size": 54, "tone": "dim", "gap": 10},
+    {"text": "查出三任村干部", "size": 132, "tone": "gold", "gap": 14},
+    {"text": "巡察查账 · 顺藤摸瓜", "size": 58, "tone": "white", "gap": 24},
     {"text": "20万合同 实付23万 超付7.9万", "size": 44, "tone": "dim", "gap": 16}
   ],
   "cta": "一张发票 · 顺着查下去",
