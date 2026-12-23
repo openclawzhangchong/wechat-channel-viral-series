@@ -7,7 +7,7 @@
   --red:#a11212;--red-dark:#6d0b0b;--gold:#f0c96a;--cream:#fff6e6;
   --paper:#ffffff;--paper-2:#f3f5f8;--line:#d8dee8;--ink:#1a2230;--ink-2:#5a6472;
   --sys-red:#9e1414;--hit:#c62828;--ok:#1f7a4d;--gold-2:#e8b84b;
-}
+--red:#a11212;--red-dark:#6d0b0b;--gold:#f0c96a;--gold-2:#e8b84b;--cream:#fff6e6;--cream-rgb:255,246,230;--gold-rgb:240,201,106;--red-rgb:161,18,18;--sys-red:#9e1414;--sys-rgb:158,20,20;--hit:#c62828;--hit-rgb:198,40,40;--hit-soft:#fdecec;--hit-soft-2:#fff4f4;--hit-line:#f7d9d9;--hit-ink:#c62828;--ok:#1f7a4d;--ok-soft:#e7f4ec;--ok-line:#c4d6cb;--ok-ink:#7fa98d;}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
 body{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;color:var(--cream)}
@@ -34,34 +34,34 @@ body.paused *{animation-play-state:paused!important}
 .c-bar{width:10px;background:var(--gold);margin-right:24px;flex:none}
 .cl{font-weight:900;line-height:1.08;white-space:nowrap;letter-spacing:2px}
 .cl.gold{color:var(--gold)}.cl.white{color:var(--cream)}
-.cl.dim{color:rgba(255,246,230,.78);font-weight:600;letter-spacing:4px}
+.cl.dim{color:rgba(var(--cream-rgb),.78);font-weight:600;letter-spacing:4px}
 .cl.u u{text-decoration-thickness:8px;text-underline-offset:12px;text-decoration-color:var(--gold)}
 .cl.mixed{display:flex;align-items:baseline;gap:18px}
 .cp{font-weight:900;line-height:1.08;white-space:nowrap;letter-spacing:2px}
 .cp.gold{color:var(--gold)}.cp.white{color:var(--cream)}
-.cp.dim{color:rgba(255,246,230,.78);font-weight:600;letter-spacing:4px}
+.cp.dim{color:rgba(var(--cream-rgb),.78);font-weight:600;letter-spacing:4px}
 
 /* 追踪进度条（贯穿全程的侦查叙事） */
 .trace-steps{display:flex;align-items:flex-start;justify-content:space-between;margin:0 4px 30px;
   animation:sIn .5s ease-out calc(var(--delay) + .02s * var(--s)) both}
 .ts{width:15%;text-align:center;position:relative;z-index:2}
 .ts-dot{width:52px;height:52px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;
-  font-size:30px;font-weight:900;border:4px solid rgba(255,246,230,.35);color:rgba(255,246,230,.6);background:var(--red-dark)}
-.ts-label{font-size:22px;letter-spacing:1px;color:rgba(255,246,230,.6)}
+  font-size:30px;font-weight:900;border:4px solid rgba(var(--cream-rgb),.35);color:rgba(var(--cream-rgb),.6);background:var(--red-dark)}
+.ts-label{font-size:22px;letter-spacing:1px;color:rgba(var(--cream-rgb),.6)}
 .ts.now .ts-dot{border-color:var(--gold);color:var(--red-dark);background:var(--gold);
-  box-shadow:0 0 0 8px rgba(240,201,106,.25);transform:scale(1.12)}
+  box-shadow:0 0 0 8px rgba(var(--gold-rgb),.25);transform:scale(1.12)}
 .ts.now .ts-label{color:var(--gold);font-weight:900}
 .ts.done .ts-dot{border-color:var(--ok);background:var(--ok);color:#fff}
-.ts.done .ts-label{color:rgba(255,246,230,.85)}
-.ts-line{height:4px;background:rgba(255,246,230,.25);flex:1;margin-top:24px}
+.ts.done .ts-label{color:rgba(var(--cream-rgb),.85)}
+.ts-line{height:4px;background:rgba(var(--cream-rgb),.25);flex:1;margin-top:24px}
 .ts-line.done{background:var(--ok)}
 
 /* 场景通用 */
 .scene-in{width:100%}
 .s-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;
   animation:sIn .6s ease-out calc(var(--delay) + .05s * var(--s)) both}
-.s-sys{font-size:25px;color:rgba(255,246,230,.85);letter-spacing:2px}
-.s-no{font-size:42px;font-weight:900;color:var(--gold)}.s-no span{font-size:22px;color:rgba(255,246,230,.6)}
+.s-sys{font-size:25px;color:rgba(var(--cream-rgb),.85);letter-spacing:2px}
+.s-no{font-size:42px;font-weight:900;color:var(--gold)}.s-no span{font-size:22px;color:rgba(var(--cream-rgb),.6)}
 .s-sub{font-size:31px;color:var(--gold-2);letter-spacing:3px;margin-bottom:6px;
   animation:sIn .6s ease-out calc(var(--delay) + .18s * var(--s)) both}
 .s-title{font-size:56px;font-weight:900;line-height:1.2;letter-spacing:1px;margin-bottom:18px;
@@ -76,7 +76,7 @@ body.paused *{animation-play-state:paused!important}
   animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.25}}
 .d-body{padding:26px 28px 22px;min-height:660px;display:flex;align-items:center}
-.d-finding{display:flex;align-items:center;gap:18px;padding:22px 28px;background:#fff4f4;border-top:3px solid var(--hit);
+.d-finding{display:flex;align-items:center;gap:18px;padding:22px 28px;background:var(--hit-soft-2);border-top:3px solid var(--hit);
   font-size:31px;font-weight:800;color:var(--ink);animation:sIn .5s ease-out calc(var(--delay) + 2.55s * var(--s)) both}
 .f-flag{background:var(--hit);color:#fff;font-size:25px;padding:8px 18px;letter-spacing:3px;flex:none}
 .viz{width:100%}
@@ -93,7 +93,7 @@ body.paused *{animation-play-state:paused!important}
   animation:cardIn .35s ease-out calc(var(--delay) + var(--d) * var(--s)) both}
 .v-no{font-size:20px;color:var(--ink-2)}
 .v-amt{font-size:28px;font-weight:800;color:var(--ink);margin-top:6px}
-.v-card.hot{border-color:var(--hit);background:#fdecec;
+.v-card.hot{border-color:var(--hit);background:var(--hit-soft);
   animation:hotPop .5s ease-out calc(var(--delay) + 1.45s * var(--s)) both}
 .v-card.hot .v-amt{color:var(--hit);font-size:30px}
 @keyframes cardIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
@@ -110,10 +110,10 @@ body.paused *{animation-play-state:paused!important}
 .cmp-card.bad .cmp-h{color:var(--hit)}.cmp-card.ok .cmp-h{color:var(--ok)}
 .cmp-f{display:flex;justify-content:space-between;gap:10px;font-size:26px;padding:9px 0;border-bottom:1px dashed var(--line)}
 .cmp-f span{color:var(--ink-2)}.cmp-f b{color:var(--ink)}
-.cmp-f.hot{background:#fdecec;margin:0 -10px;padding:9px 10px;border-radius:4px}
+.cmp-f.hot{background:var(--hit-soft);margin:0 -10px;padding:9px 10px;border-radius:4px}
 .cmp-f.hot b{color:var(--hit)}
 .cmp-vs{align-self:center;font-size:26px;font-weight:900;color:var(--gold-2)}
-.cmp-diff{width:100%;text-align:center;font-size:27px;font-weight:800;color:var(--hit);background:#fff4f4;
+.cmp-diff{width:100%;text-align:center;font-size:27px;font-weight:800;color:var(--hit);background:var(--hit-soft-2);
   border:2px solid var(--hit);border-radius:6px;padding:14px;
   animation:sIn .5s ease-out calc(var(--delay) + 1.6s * var(--s)) both}
 
@@ -123,7 +123,7 @@ body.paused *{animation-play-state:paused!important}
   animation:fdPop .45s ease-out calc(var(--delay) + var(--d) * var(--s)) both}
 .fd-node span{display:block;font-size:24px;color:var(--ink-2);margin-bottom:10px}
 .fd-node b{font-size:40px;font-weight:900;color:var(--ink)}
-.fd-node.hot{border-color:var(--hit);background:#fdecec}
+.fd-node.hot{border-color:var(--hit);background:var(--hit-soft)}
 .fd-node.hot b{color:var(--hit)}
 @keyframes fdPop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
 .fd-arrow{font-size:56px;color:var(--gold-2);font-weight:900;padding:0 4px;line-height:1;
@@ -134,7 +134,7 @@ body.paused *{animation-play-state:paused!important}
 /* 页4 关系穿透 */
 .viz-relation{text-align:center}
 .rl-center{display:inline-block;background:var(--sys-red);color:#fff;font-size:34px;font-weight:900;
-  padding:18px 42px;border-radius:8px;box-shadow:0 8px 24px rgba(158,20,20,.3);
+  padding:18px 42px;border-radius:8px;box-shadow:0 8px 24px rgba(var(--sys-rgb),.3);
   animation:rlPop .5s ease-out calc(var(--delay) + .6s * var(--s)) both}
 .rl-stem{width:4px;height:44px;background:var(--gold-2);margin:0 auto}
 .rl-branch{height:4px;background:var(--gold-2);margin:0 14%;
@@ -168,7 +168,7 @@ body.paused *{animation-play-state:paused!important}
 .fin-eye{font-size:34px;letter-spacing:12px;color:var(--gold)}
 .fin-num{font-size:150px;font-weight:900;color:var(--cream);line-height:1.15;margin:10px 0}
 .fin-cta{font-size:40px;color:var(--gold-2);letter-spacing:3px}
-.note{position:absolute;left:5%;right:5%;bottom:24px;z-index:8;font-size:21px;color:rgba(255,246,230,.82);line-height:1.5}
+.note{position:absolute;left:5%;right:5%;bottom:24px;z-index:8;font-size:21px;color:rgba(var(--cream-rgb),.82);line-height:1.5}
 .note b{color:var(--gold)}
 </style></head>
 <body data-total="30.0">
@@ -180,7 +180,7 @@ body.paused *{animation-play-state:paused!important}
   <div class="frame cover">
     <div class="c-row"><div class="c-bar"></div><div>
       <div class="eye five">廉政预警</div>
-      <div class="cl dim" id="cl0" data-size="56" style="font-size:56px;margin-top:0px">一张发票</div><div class="cl white" id="cl1" data-size="96" style="font-size:96px;margin-top:14px">抬头不符</div><div class="cl gold" id="cl2" data-size="140" style="font-size:140px;margin-top:10px">牵出村干部</div><div class="cl white" id="cl3" data-size="62" style="font-size:62px;margin-top:24px">巡察查账 · 顺藤摸瓜</div><div class="cl dim" id="cl4" data-size="44" style="font-size:44px;margin-top:16px">20万合同 实付23万 超付7.9万</div>
+      <div class="cl white" id="cl0" data-size="142" style="font-size:142px;margin-top:0px">一张发票</div><div class="cl dim" id="cl1" data-size="54" style="font-size:54px;margin-top:10px">抬头不符</div><div class="cl gold" id="cl2" data-size="132" style="font-size:132px;margin-top:14px">查出三任村干部</div><div class="cl white" id="cl3" data-size="58" style="font-size:58px;margin-top:24px">巡察查账 · 顺藤摸瓜</div><div class="cl dim" id="cl4" data-size="44" style="font-size:44px;margin-top:16px">20万合同 实付23万 超付7.9万</div>
     </div></div>
   </div>
 
