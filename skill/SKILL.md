@@ -65,6 +65,7 @@ Produce a next-episode WeChat Channels short video for 智策Ai联合研发人�
 - 命令：`python scripts/render_trace_scene.py --config <config.json> --output <out.html> --theme navy`（模板 C 同理）。模板 A/B 暂不支持 `--theme`；模板 B 自带深色后台视觉，本身就承担"蓝色轮换位"。
 - 轮换规则：同一主色不连续用两期；按 `crimson → navy → jade → violet → slate` 推进，真实案例优先 navy / slate，纯预警优先 crimson。换主题后必须重新渲染 MP4 并抽帧确认封面与后台卡片对比度。
 - 新增模板或改模板配色时，颜色必须写成 `var(--red/--red-dark/--gold/--cream/--cream-rgb/--gold-rgb/--hit/--hit-soft/--ok/...)`，不要再写死颜色字面量，否则 `--theme` 对该模板无效。
+- 封面层级（用户确认 2026-12-22）：**两个主体词最大、中间修饰词压小**，让标题里的两个关键角色直接对上。发票案例定稿：`一张发票 142 white` → `抬头不符 54 dim` → `查出三任村干部 132 gold`（两端大字、中间小字），下面再接解释行。动词用「查出」不用「牵出/查倒」——前者太正式、后者生造且带结果定性风险。不要平均分配字号，也不要把修饰词做成最大行。注意"三任"只作标题点击钩子，正文与画面标签仍写"3名干部"（通报事实为同届3人）。
 
 ## Compliance guardrails
 
@@ -88,6 +89,7 @@ Produce a next-episode WeChat Channels short video for 智策Ai联合研发人�
 - `assets/episode-08-village-inspection.json` — example config for Template C with 7 pages + custom `page_title`/`note`, episode 8 "村级巡察全面铺开：退休离任不是免责牌，追责没有保质期" (four inspection domains + three misconceptions). Adapted from a 诚法守信 article.
 - `assets/episode-09-invoice-real-case.json` — example config for the "廉政预警" real-case series (Template B), episode 9 "一张抬头不符的发票，把三任村干部都卷了进去". Based on a real 2025 Zigong Gongjing discipline-commission notice (invoice header mismatch → 7.9万虚开发票 → 3 cadres sanctioned); see case 002 in `references/real-case-library.md`. NOTE: the "三任/三届" hook is kept for click-through only — the notice is actually 3 same-term cadres, so body/labels say "3 名村干部".
 - `assets/episode-10-trace-scene.json` — example config for Template D (investigation/trace narrative), episode 10 re-tells the SAME invoice case as episode 9 but as a 5-step investigation (扫描/比对/溯源/穿透/研判) with a threaded progress bar. The anti-fatigue counterpart to `episode-09-invoice-real-case.json`.
+- `assets/episode-11-bribery-disguises.json` — example config for Template C with `--theme navy` (first official navy episode), episode 11 "钱不进本人账户 / 3种伪装 / 照样算受贿" adapted from 说纪谈法's 2026-11-05 piece on 行受贿手段「间接化/民事化/现金化」. Demonstrates the two-major-words-big / modifier-small cover hierarchy plus 7 distinct viz.
 - `scripts/render_episode.py` — Template A renderer: config JSON → standalone HTML (three evidence scenes).
 - `scripts/render_three_scene.py` — Template B renderer: config JSON → standalone HTML (three-scene narrative with alert popup + auto-click + backend background + high-risk verdict).
 - `scripts/render_eight_scene.py` — Template C standalone generator: config JSON → standalone 8-page HTML (red cover + N distinct backend visualizations + final badge). See `assets/episode-07-eight-scene.json`.
