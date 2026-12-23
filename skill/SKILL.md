@@ -69,6 +69,23 @@ Produce a next-episode WeChat Channels short video for 智策Ai联合研发人�
 - 新增模板或改模板配色时，颜色必须写成 `var(--red/--red-dark/--gold/--cream/--cream-rgb/--gold-rgb/--hit/--hit-soft/--ok/...)`，不要再写死颜色字面量，否则 `--theme` 对该模板无效。
 - 封面层级（用户确认 2026-12-22）：**两个主体词最大、中间修饰词压小**，让标题里的两个关键角色直接对上。发票案例定稿：`一张发票 142 white` → `抬头不符 54 dim` → `查出三任村干部 132 gold`（两端大字、中间小字），下面再接解释行。动词用「查出」不用「牵出/查倒」——前者太正式、后者生造且带结果定性风险。不要平均分配字号，也不要把修饰词做成最大行。注意"三任"只作标题点击钩子，正文与画面标签仍写"3名干部"（通报事实为同届3人）。
 
+## Template E 复现速查（后台运镜，2026-12-23 用户确认）
+
+- 触发场景：用户说「全部变成后台截图」「电脑端后台」「镜头运镜拉到这个模块再拉到那个模块」时，直接用模板 E，不要再切回模板 C 逐页翻卡片。
+- 一键复现（换题材只需改 config，几何与运镜自动复用）：
+  ```
+  python scripts/render_console_scene.py --config <config.json> --output <out.html> --theme navy
+  python scripts/render_video.py --html <out.html> --output <out.mp4>
+  ```
+  以 `assets/episode-11-console-camera.json` 为底本改 `cover_lines` / `pages[]` / `console` / `cta` / `note`；页数建议 5–7（脚本 `LAYOUT` 内置 7 块，超过 7 需先扩 `LAYOUT` 与画布高度）。
+- 运镜几何（改动前先读源码常量）：`LAYOUT` 为 7 块错落宽/窄坐标；`SHOT_ZOOM` wide=0.68 / narrow=1.16；`camera_at()` 把模块中心对准取景框，首块（i=0）与封面 `focus_y=150`、末块宽卡 `focus_y=1500`、片尾拉远 `scale=0.60 + focus_y=1500`，画布 `1640×3200`。这些值是为了避免画布顶部/底部露出大块空白，不要随意改。
+- 动画时序：`timeline()` 固定总长 30.0s（cover 2.5 + 7×3.5 + final 3.0），`arrive[i]` 为镜头到位时刻；模块内相对延迟 `calc(var(--shot-start) + var(--d))` 必须全部 ≤ 1.2s，否则切镜时内容还没出齐。
+- 三条必守 guardrail（均已踩坑修复）：
+  1. 绝不要给 `.viz *` 设 `opacity:0` 却不给 `animation-name` —— 用 `.viz [style*="--d"]` 并显式 `animation-name:popIn`，否则表格行/卡片会隐身。
+  2. 相机关键帧的 `animation-timing-function` 写在「移动起点」帧（`holds[i]` 用 `cubic-bezier`，到位帧用 `linear` 保持），否则运镜会匀速或抖动。
+  3. 颜色全部走 `var(--...)` 才能 `--theme` 轮换；封面「主体词大 / 修饰词小 / 主体词大」、双标注、30s 原速配音规则与模板 C/D 完全一致。
+- 校验：渲染后抽 `0.5 / 4.8 / 8.2 / 15.2 / 22.2 / 25.7 / 28.8` 秒帧，确认每镜内容出齐、左导航高亮与当前模块一致、片尾拉远无大片空白、标题不折行。
+
 ## Compliance guardrails
 
 - Use official, public policy language and generic/scenario-based examples only.
