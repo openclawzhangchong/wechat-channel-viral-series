@@ -1,0 +1,284 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>廉政预警 · 行受贿三伪装</title><style>
+:root{--red:#a11212;--red-dark:#6d0b0b;--gold:#f0c96a;--gold-2:#e8b84b;--cream:#fff6e6;
+--cream-rgb:255,246,230;--gold-rgb:240,201,106;--red-rgb:161,18,18;--sys-red:#9e1414;--sys-rgb:158,20,20;
+--hit:#c62828;--hit-rgb:198,40,40;--hit-soft:#fdecec;--hit-soft-2:#fff4f4;--hit-line:#f7d9d9;--hit-ink:#c62828;
+--ok:#1f7a4d;--ok-soft:#e7f4ec;--ok-line:#c4d6cb;--ok-ink:#7fa98d;--red:#0d2b4d;--red-dark:#061729;--gold:#f5cf82;--gold-2:#e6b95c;--cream:#edf5ff;--cream-rgb:237,245,255;--gold-rgb:245,207,130;--red-rgb:13,43,77;--sys-red:#1c6096;--sys-rgb:28,96,150;--hit:#ff7a59;--hit-rgb:255,122,89;--hit-soft:#fff0e9;--hit-soft-2:#fff7f2;--hit-line:#ffd9c7;--hit-ink:#d95636;--ok:#2ab189;--ok-soft:#e6f7f1;--ok-line:#bfe9da;--ok-ink:#4e9e83;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--red-dark);
+font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:#182436}
+.app{position:relative;width:1080px;height:1920px;overflow:hidden}
+/* ---------- 固定客户端外壳 ---------- */
+.chrome-top{position:absolute;left:0;top:0;width:1080px;height:76px;background:var(--red-dark);
+display:flex;align-items:center;padding:0 26px;gap:18px;z-index:20;
+border-bottom:1px solid rgba(var(--gold-rgb),.35)}
+.dots{display:flex;gap:9px}.dots i{width:13px;height:13px;border-radius:50%;background:rgba(var(--cream-rgb),.30)}
+.dots i:nth-child(1){background:#ff6b6b}.dots i:nth-child(2){background:#ffc861}.dots i:nth-child(3){background:#4fd1a1}
+.sys-name{font-size:27px;font-weight:800;color:var(--cream);letter-spacing:1px}
+.sys-name em{font-style:normal;color:var(--gold);font-size:20px;margin-left:12px;font-weight:600}
+.sys-clock{margin-left:auto;font-size:20px;color:rgba(var(--cream-rgb),.72)}
+.sys-online{display:flex;align-items:center;gap:8px;font-size:19px;color:var(--gold);
+background:rgba(var(--gold-rgb),.14);border:1px solid rgba(var(--gold-rgb),.35);
+padding:7px 14px;border-radius:20px}
+.sys-online i{width:9px;height:9px;border-radius:50%;background:#4fd1a1}
+.chrome-sub{position:absolute;left:0;top:76px;width:1080px;height:52px;background:var(--red);
+display:flex;align-items:center;padding:0 26px 0 140px;gap:14px;z-index:20;
+border-bottom:1px solid rgba(var(--gold-rgb),.22)}
+.crumb{font-size:20px;color:rgba(var(--cream-rgb),.92);font-weight:600}
+.crumb span{opacity:.55;margin:0 8px}
+.sub-tag{margin-left:auto;font-size:17px;padding:5px 13px;border-radius:6px;
+color:var(--cream);border:1px solid rgba(var(--cream-rgb),.32);background:rgba(var(--cream-rgb),.08)}
+.nav{position:absolute;left:0;top:128px;width:118px;height:1716px;background:var(--red-dark);
+z-index:19;padding:20px 10px;display:flex;flex-direction:column;gap:10px}
+.nav-cap{font-size:15px;color:rgba(var(--cream-rgb),.45);letter-spacing:2px;padding:0 8px 8px}
+.nav-item{height:66px;border-radius:9px;border-left:4px solid transparent;
+display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+font-size:17px;font-weight:600;color:var(--cream);background:rgba(var(--cream-rgb),.06)}
+.nav-item b{font-size:19px;line-height:1}
+.status{position:absolute;left:0;bottom:0;width:1080px;height:76px;background:var(--red-dark);
+z-index:20;padding:9px 24px;display:flex;flex-direction:column;justify-content:center;gap:4px;
+border-top:1px solid rgba(var(--gold-rgb),.30)}
+.st-line1{display:flex;align-items:center;gap:16px;font-size:17px;color:rgba(var(--cream-rgb),.62)}
+.st-line1 em{font-style:normal;color:var(--gold)}
+.st-line2{display:flex;align-items:center;justify-content:space-between;font-size:18px;color:rgba(var(--cream-rgb),.92)}
+.st-line2 span:last-child{color:var(--gold)}
+/* ---------- 取景框与运镜画布 ---------- */
+.viewport{position:absolute;left:118px;top:128px;width:962px;height:1716px;overflow:hidden;
+background:var(--hit-soft-2);z-index:5}
+.camera{position:absolute;left:0;top:0;width:1640px;height:3200px;transform-origin:0 0;
+animation:cameraMove 30s linear both;will-change:transform}
+.desk-bg{position:absolute;inset:0;background:
+ radial-gradient(circle at 20% 12%,rgba(var(--red-rgb),.06),transparent 45%),
+ repeating-linear-gradient(0deg,rgba(var(--red-rgb),.025) 0 1px,transparent 1px 56px),
+ repeating-linear-gradient(90deg,rgba(var(--red-rgb),.025) 0 1px,transparent 1px 56px),
+ var(--hit-soft-2)}
+.desk-watermark{position:absolute;left:120px;top:3140px;font-size:24px;color:rgba(var(--red-rgb),.18);letter-spacing:4px}
+/* ---------- 后台模块卡片 ---------- */
+.mod{position:absolute;background:#ffffff;border:2px solid rgba(var(--red-rgb),.14);
+border-radius:16px;overflow:hidden;box-shadow:0 8px 26px rgba(12,24,40,.10);
+display:flex;flex-direction:column}
+.mod-hd{height:64px;flex:none;display:flex;align-items:center;gap:16px;padding:0 22px;
+background:linear-gradient(90deg,rgba(var(--red-rgb),.08),rgba(var(--cream-rgb),.65));
+border-bottom:1px solid rgba(var(--red-rgb),.12)}
+.mod-no{font-size:24px;font-weight:900;color:var(--red);font-variant-numeric:tabular-nums}
+.mod-hd-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mod-hd-t b{font-size:25px;color:#142238;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mod-hd-t span{font-size:17px;color:#6b7d94}
+.mod-live{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:17px;font-weight:700;
+color:var(--hit-ink);background:var(--hit-soft);padding:6px 12px;border-radius:14px;white-space:nowrap}
+.mod-live i{width:8px;height:8px;border-radius:50%;background:var(--hit);animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(1.35)}}
+.mod-bd{flex:1;min-height:0;padding:18px 22px;display:flex;flex-direction:column;justify-content:center}
+.mod-ft{height:52px;flex:none;display:flex;align-items:center;gap:12px;padding:0 22px;
+background:var(--hit-soft-2);border-top:1px solid var(--hit-line);
+font-size:18px;font-weight:700;color:var(--hit-ink)}
+.ft-key{font-size:15px;padding:4px 10px;border-radius:5px;background:var(--hit);color:#fff;white-space:nowrap}
+/* ---------- 模块内可视化 ---------- */
+.viz{width:100%;height:100%;display:flex;flex-direction:column;justify-content:center}
+.viz [style*="--d"]{animation-duration:.62s;animation-timing-function:cubic-bezier(.2,.85,.3,1);animation-fill-mode:both;
+animation-name:popIn;animation-delay:calc(var(--shot-start,0s) + var(--d,0s));opacity:0}
+.g-cell,.bar-fill,.hb-fill,.fl-arrow,.tl-line{opacity:1}
+/* grid */
+.viz-grid{flex-direction:row;gap:34px;align-items:center}
+.grid-wrap{flex:1;display:flex;flex-direction:column;gap:14px}
+.grid-cells{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(3,44px);gap:10px}
+.g-cell{border-radius:9px;background:var(--ok-soft);border:1.5px solid var(--ok-line);animation:popIn .5s both}
+.g-cell.hot{background:var(--hit-soft);border-color:var(--hit);box-shadow:0 0 0 3px rgba(var(--hit-rgb),.12) inset}
+.grid-legend{display:flex;gap:26px;font-size:19px;color:#64758a}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:7px;vertical-align:-1px}
+.sw.ok{background:var(--ok)}.sw.bad{background:var(--hit)}
+.g-mets{width:390px;display:flex;flex-direction:column;gap:14px}
+.g-met{display:flex;align-items:center;justify-content:space-between;background:#f6f8fb;
+border:1px solid #e3eaf2;border-radius:10px;padding:14px 20px;font-size:25px;font-weight:700}
+.g-met b.bad{color:var(--hit-ink);font-size:23px}
+/* roster */
+.tbl-note{font-size:17px;color:#6b7d94;margin-bottom:12px}
+.tbl{width:100%;border-collapse:collapse;font-size:20px}
+.tbl th{background:#eef2f7;color:#4b5d73;font-weight:700;text-align:left;padding:12px 12px;font-size:18px}
+.tbl td{padding:13px 12px;border-bottom:1px solid #edf1f6;color:#26354a;font-weight:600}
+.tbl tr.hot td{background:var(--hit-soft-2);color:var(--hit-ink)}
+.tag{display:inline-block;padding:4px 11px;border-radius:5px;font-size:17px;font-weight:700}
+.tag.bad{background:var(--hit);color:#fff}.tag.ok{background:var(--ok-soft);color:var(--ok-ink)}
+/* split */
+.viz-split{flex-direction:row;gap:12px;align-items:stretch}
+.sp-col{flex:1;background:#f7f9fc;border:1.5px solid #e4ebf3;border-radius:12px;padding:16px 16px}
+.sp-col.sp-right{background:var(--hit-soft-2);border-color:var(--hit-line)}
+.sp-h{font-size:23px;font-weight:800;padding-bottom:10px;margin-bottom:10px;border-bottom:1.5px solid #e0e8f1}
+.sp-h.ok{color:var(--ok-ink)}.sp-h.bad{color:var(--hit-ink)}
+.sp-col ul{list-style:none;display:flex;flex-direction:column;gap:12px}
+.sp-col li{font-size:20px;font-weight:600;color:#304159;line-height:1.35;padding-left:20px;position:relative}
+.sp-col li:before{content:"";position:absolute;left:0;top:10px;width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.sp-right li:before{background:var(--hit)}
+.sp-vs{align-self:center;font-size:20px;font-weight:900;color:#9aa9bc}
+/* contracts */
+.ct-list{display:flex;flex-direction:column;gap:14px}
+.ct-card{background:#f7f9fc;border:1.5px solid #e2eaf3;border-left:6px solid var(--hit);
+border-radius:10px;padding:14px 18px;display:flex;flex-direction:column;gap:6px}
+.ct-t{font-size:24px;font-weight:800;color:#1a2a40}
+.ct-m{font-size:19px;color:#54667d}
+.ct-f{font-size:17px;font-weight:700;color:var(--hit-ink)}
+/* bars (横向) */
+.hb-list{display:flex;flex-direction:column;gap:20px}
+.hb-item{display:flex;align-items:center;gap:14px}
+.hb-lab{width:210px;flex:none;font-size:20px;font-weight:700;color:#26354a}
+.hb-track{flex:1;height:24px;background:#eef2f7;border-radius:12px;overflow:hidden}
+.hb-fill{height:100%;border-radius:12px;background:var(--ok)}
+.hb-fill.hot{background:linear-gradient(90deg,var(--hit),var(--gold-2))}
+.hb-val{width:100px;flex:none;text-align:right;font-size:20px;font-weight:800;color:var(--ok-ink)}
+.hb-val.hot{color:var(--hit-ink)}
+/* flow */
+.fl-row{display:flex;align-items:stretch;gap:8px}
+.fl-node{flex:1;background:var(--hit-soft-2);border:2px solid var(--hit-line);border-radius:12px;
+padding:20px 16px;display:flex;flex-direction:column;gap:10px}
+.fl-t{font-size:29px;font-weight:900;color:var(--hit-ink)}
+.fl-s{font-size:20px;color:#5b6c82;line-height:1.35}
+.fl-arrow{align-self:center;font-size:44px;font-weight:900;color:var(--hit)}
+/* recall */
+.rc-list{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px}
+.rc-item{display:flex;align-items:center;gap:12px;background:#f7f9fc;
+border:1.5px solid #e3ebf3;border-radius:10px;padding:13px 16px}
+.rc-item:last-child{grid-column:1 / -1}
+.rc-mark{font-size:22px;font-weight:900;color:var(--hit)}
+.rc-t{font-size:22px;font-weight:800;color:#1d2d44}
+.rc-s{margin-left:auto;font-size:18px;color:var(--hit-ink);font-weight:700}
+/* ---------- 封面 / 片尾浮层 ---------- */
+.cover{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;
+background:linear-gradient(158deg,rgba(var(--red-rgb),.97),rgba(var(--red-rgb),.90));
+animation:coverFade 30s linear both;pointer-events:none}
+.cv-top{display:flex;align-items:center;justify-content:space-between;padding:70px 60px 0;
+font-size:22px;color:rgba(var(--cream-rgb),.80)}
+.cv-badge{border:1.5px solid rgba(var(--gold-rgb),.65);color:var(--gold);
+padding:8px 18px;border-radius:8px;font-weight:700}
+.cv-lines{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 60px}
+.cv-line{font-weight:900;line-height:1.12;letter-spacing:1px;white-space:nowrap}
+.cv-white{color:var(--cream);text-shadow:0 6px 24px rgba(0,0,0,.22)}
+.cv-gold{color:var(--gold);text-shadow:0 6px 26px rgba(0,0,0,.28)}
+.cv-dim{color:rgba(var(--cream-rgb),.58);font-weight:700}
+.cv-foot{padding:0 60px 110px;font-size:21px;color:rgba(var(--cream-rgb),.62)}
+.final{position:absolute;inset:0;z-index:28;display:flex;flex-direction:column;
+align-items:center;justify-content:flex-end;padding:0 70px 160px;
+background:linear-gradient(0deg,rgba(var(--red-rgb),.94) 0%,rgba(var(--red-rgb),.72) 42%,transparent 82%);
+animation:finalFade 30s linear both;pointer-events:none}
+.final-tag{font-size:23px;color:var(--gold);letter-spacing:5px;margin-bottom:20px}
+.final-title{font-size:46px;font-weight:900;color:var(--cream);text-align:center;line-height:1.25}
+.final-line{width:140px;height:5px;background:var(--gold);border-radius:3px;margin:26px 0}
+.final-sub{font-size:25px;color:rgba(var(--cream-rgb),.82);text-align:center}
+@keyframes popIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes slideL{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+@keyframes growW{from{opacity:.2;width:0}to{opacity:1}}
+</style>
+<style>@keyframes cameraMove{0.000%{transform:translate3d(-76.60px,0.40px,0) scale(0.6800);animation-timing-function:linear;}8.333%{transform:translate3d(-76.60px,0.40px,0) scale(0.6800);animation-timing-function:cubic-bezier(.22,.82,.24,1);}10.667%{transform:translate3d(-76.60px,0.40px,0) scale(0.6800);animation-timing-function:linear;}20.000%{transform:translate3d(-76.60px,0.40px,0) scale(0.6800);animation-timing-function:cubic-bezier(.22,.82,.24,1);}22.333%{transform:translate3d(-6.20px,-12.00px,0) scale(1.1600);animation-timing-function:linear;}31.667%{transform:translate3d(-6.20px,-12.00px,0) scale(1.1600);animation-timing-function:cubic-bezier(.22,.82,.24,1);}34.000%{transform:translate3d(-934.20px,-12.00px,0) scale(1.1600);animation-timing-function:linear;}43.333%{transform:translate3d(-934.20px,-12.00px,0) scale(1.1600);animation-timing-function:cubic-bezier(.22,.82,.24,1);}45.667%{transform:translate3d(-6.20px,-719.60px,0) scale(1.1600);animation-timing-function:linear;}55.000%{transform:translate3d(-6.20px,-719.60px,0) scale(1.1600);animation-timing-function:cubic-bezier(.22,.82,.24,1);}57.333%{transform:translate3d(-934.20px,-719.60px,0) scale(1.1600);animation-timing-function:linear;}66.667%{transform:translate3d(-934.20px,-719.60px,0) scale(1.1600);animation-timing-function:cubic-bezier(.22,.82,.24,1);}69.000%{transform:translate3d(-76.60px,-729.20px,0) scale(0.6800);animation-timing-function:linear;}78.333%{transform:translate3d(-76.60px,-729.20px,0) scale(0.6800);animation-timing-function:cubic-bezier(.22,.82,.24,1);}80.667%{transform:translate3d(-76.60px,-213.60px,0) scale(0.6800);animation-timing-function:linear;}90.000%{transform:translate3d(-76.60px,-213.60px,0) scale(0.6800);animation-timing-function:cubic-bezier(.22,.82,.24,1);}90.000%{transform:translate3d(-76.60px,-213.60px,0) scale(0.6800);animation-timing-function:cubic-bezier(.22,.82,.24,1);}92.667%{transform:translate3d(-11.00px,-12.00px,0) scale(0.6000);animation-timing-function:linear;}100.000%{transform:translate3d(-11.00px,-12.00px,0) scale(0.6000);animation-timing-function:linear;}}@keyframes nav0{0%{background:rgba(var(--cream-rgb),.06);color:var(--cream);border-color:transparent;}0.400%{background:rgba(var(--gold-rgb),.18);color:var(--gold);border-color:var(--gold);}20.000%{background:rgba(var(--gold-rgb),.18);color:var(--gold);border-color:var(--gold);}20.833%{background:rgba(var(--cream-rgb),.06);color:var(--cream);border-color:transparent;}100%{background:rgba(var(--cream-rgb),.06);color:var(--cream);border-color:transparent;}}@keyframes nav1{0%{background:rgba(var(--cream-rgb),.06);color:var(--cream);border-color:transparent;}20.000%{background:rgba(var(--cream-rgb),.06);color:var(--cream);border-color:transparent;}20.400%{background:rgba(var(--gold-rgb),.18);color:var(--gold);border-color:var(--gold);}31.667%{background:rgba(var(--gold-rgb),.18);color:var(--gold);border-color:var(--gold);}32.500%{background:rgba(var(--cream-rgb),.06);color:var(--cream);border-color:transparent;}100%{background:rgba(var(--cream-rgb),.06);color:var(--cream);border-color:transparent;}}@keyframes nav2{0%{background:rgba(var(--cream-rgb),.06);color:var(--cream);border-color:transparent;}31.667%{background:rgba(var(--cream-rgb),.06);color:var(--cream);border-color:transparent;}32.067%{background:rgba(var(--gold-rgb),.18);color:var(--gold);border-color:var(--gold);}43.333%{background:rgba(var(--gold-rgb),.18);color:var(--gold);border-color:var(--gold);}44.167%{background:rgba(var(--cream-rgb),.06);color:var(--cream);border-color:transparent;}100%{background:rgba(var(--cream-rgb),.06);color:var(--cream);border-color:transparent;}}@keyframes nav3{0%{background:rgba(var(--cream-rgb),.06);color:var(--cream);border-color:transparent;}43.333%{background:rgba(var(--cream-rgb),.06);color:var(--cream);border-color:transparent;}43.733%{background:rgba(var(--gold-rgb),.18);color:var(--gold);border-color:var(--gold);}55.000%{background:rgba(var(--gold-rgb),.18);color:var(--gold);border-color:var(--gold);}55.833%{background:rgba(var(--cream-rgb),.06);color:var(--cream);border-color:transparent;}100%{background:rgba(var(--cream-rgb),.06);color:var(--cream);border-color:transparent;}}@keyframes nav4{0%{background:rgba(var(--cream-rgb),.06);color:var(--cream);border-color:transparent;}55.000%{background:rgba(var(--cream-rgb),.06);color:var(--cream);border-color:transparent;}55.400%{background:rgba(var(--gold-rgb),.18);color:var(--gold);border-color:var(--gold);}66.667%{background:rgba(var(--gold-rgb),.18);color:var(--gold);border-color:var(--gold);}67.500%{background:rgba(var(--cream-rgb),.06);color:var(--cream);border-color:transparent;}100%{background:rgba(var(--cream-rgb),.06);color:var(--cream);border-color:transparent;}}@keyframes nav5{0%{background:rgba(var(--cream-rgb),.06);color:var(--cream);border-color:transparent;}66.667%{background:rgba(var(--cream-rgb),.06);color:var(--cream);border-color:transparent;}67.067%{background:rgba(var(--gold-rgb),.18);color:var(--gold);border-color:var(--gold);}78.333%{background:rgba(var(--gold-rgb),.18);color:var(--gold);border-color:var(--gold);}79.167%{background:rgba(var(--cream-rgb),.06);color:var(--cream);border-color:transparent;}100%{background:rgba(var(--cream-rgb),.06);color:var(--cream);border-color:transparent;}}@keyframes nav6{0%{background:rgba(var(--cream-rgb),.06);color:var(--cream);border-color:transparent;}78.333%{background:rgba(var(--cream-rgb),.06);color:var(--cream);border-color:transparent;}78.733%{background:rgba(var(--gold-rgb),.18);color:var(--gold);border-color:var(--gold);}90.000%{background:rgba(var(--gold-rgb),.18);color:var(--gold);border-color:var(--gold);}90.833%{background:rgba(var(--cream-rgb),.06);color:var(--cream);border-color:transparent;}100%{background:rgba(var(--cream-rgb),.06);color:var(--cream);border-color:transparent;}}@keyframes coverFade{0%,8.000%{opacity:1}9.833%,100%{opacity:0}}@keyframes finalFade{0%,90.500%{opacity:0}92.667%,100%{opacity:1}}</style></head>
+<body data-total="30.00"><div class="app">
+  <div class="chrome-top">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="sys-name">廉政风险智能研判平台<em>V3.2 · 行受贿手法识别模型</em></div>
+    <div class="sys-clock">2026-12-23 15:30</div>
+    <div class="sys-online"><i></i>在线研判</div>
+  </div>
+  <div class="chrome-sub"><div class="crumb">研判工作台 <span>/</span> 行受贿手法识别 <span>/</span> 三类伪装穿透</div><div class="sub-tag">穿透模式 · 已启用</div></div>
+  <div class="nav"><div class="nav-cap">功能菜单</div><div class="nav-item" style="animation:nav0 30.00s linear both"><b>◈</b><span>总览</span></div><div class="nav-item" style="animation:nav1 30.00s linear both"><b>◉</b><span>关系图谱</span></div><div class="nav-item" style="animation:nav2 30.00s linear both"><b>⇄</b><span>请托比对</span></div><div class="nav-item" style="animation:nav3 30.00s linear both"><b>▤</b><span>借贷薪酬</span></div><div class="nav-item" style="animation:nav4 30.00s linear both"><b>⌁</b><span>交易投资</span></div><div class="nav-item" style="animation:nav5 30.00s linear both"><b>✓</b><span>现金追踪</span></div><div class="nav-item" style="animation:nav6 30.00s linear both"><b>◈</b><span>研判结论</span></div></div>
+  <div class="viewport"><div class="camera">
+    <div class="desk-bg"></div>
+    
+    <style>@keyframes lit0{0%,100%{box-shadow:0 8px 26px rgba(12,24,40,.10);border-color:rgba(var(--red-rgb),.14);}12%,85%{box-shadow:0 10px 44px rgba(var(--hit-rgb),.30);border-color:var(--hit);}}</style>
+    <div class="mod mod-wide" style="left:120px;top:20px;width:1400px;height:400px;--shot-start:3.20s;animation:lit0 3.80s linear 3.20s both;">
+      <div class="mod-hd">
+        <div class="mod-no">01</div>
+        <div class="mod-hd-t"><b>三类伪装，把钱和权隔开</b><span>行受贿手法识别模型 · 三类特征库</span></div>
+        <div class="mod-live"><i></i>已命中</div>
+      </div>
+      <div class="mod-bd">
+    <div class="viz viz-grid">
+      <div class="grid-wrap"><div class="grid-cells"><div class="g-cell " style="--shot-start:3.20s;--d:0.25s;"></div><div class="g-cell " style="--shot-start:3.20s;--d:0.30s;"></div><div class="g-cell hot" style="--shot-start:3.20s;--d:0.35s;"></div><div class="g-cell " style="--shot-start:3.20s;--d:0.40s;"></div><div class="g-cell " style="--shot-start:3.20s;--d:0.45s;"></div><div class="g-cell " style="--shot-start:3.20s;--d:0.50s;"></div><div class="g-cell " style="--shot-start:3.20s;--d:0.55s;"></div><div class="g-cell " style="--shot-start:3.20s;--d:0.60s;"></div><div class="g-cell hot" style="--shot-start:3.20s;--d:0.65s;"></div><div class="g-cell " style="--shot-start:3.20s;--d:0.70s;"></div><div class="g-cell " style="--shot-start:3.20s;--d:0.75s;"></div><div class="g-cell " style="--shot-start:3.20s;--d:0.80s;"></div><div class="g-cell " style="--shot-start:3.20s;--d:0.85s;"></div><div class="g-cell " style="--shot-start:3.20s;--d:0.90s;"></div><div class="g-cell hot" style="--shot-start:3.20s;--d:0.95s;"></div><div class="g-cell " style="--shot-start:3.20s;--d:1.00s;"></div><div class="g-cell " style="--shot-start:3.20s;--d:1.05s;"></div><div class="g-cell " style="--shot-start:3.20s;--d:1.10s;"></div></div>
+        <div class="grid-legend"><span><i class="sw ok"></i>正常业务往来</span><span><i class="sw bad"></i>伪装后的权钱交易</span></div>
+      </div>
+      <div class="g-mets"><div class="g-met" style="--shot-start:3.20s;--d:0.40s;"><span>间接化</span><b class="bad">人钱分离</b></div><div class="g-met" style="--shot-start:3.20s;--d:0.62s;"><span>民事化</span><b class="bad">合法外衣</b></div><div class="g-met" style="--shot-start:3.20s;--d:0.84s;"><span>现金化</span><b class="bad">切断流水</b></div></div>
+    </div></div>
+      <div class="mod-ft"><span class="ft-key">研判命中</span><span>命中：拆解资金痕迹与职权行为的对应关系</span></div>
+    </div>
+    <style>@keyframes lit1{0%,100%{box-shadow:0 8px 26px rgba(12,24,40,.10);border-color:rgba(var(--red-rgb),.14);}12%,85%{box-shadow:0 10px 44px rgba(var(--hit-rgb),.30);border-color:var(--hit);}}</style>
+    <div class="mod mod-left" style="left:40px;top:470px;width:760px;height:560px;--shot-start:6.70s;animation:lit1 3.80s linear 6.70s both;">
+      <div class="mod-hd">
+        <div class="mod-no">02</div>
+        <div class="mod-hd-t"><b>本人不露面，白手套在前台</b><span>特定关系人穿透 · 主体关联核验</span></div>
+        <div class="mod-live"><i></i>已命中</div>
+      </div>
+      <div class="mod-bd">
+    <div class="viz viz-roster"><div class="tbl-note">本人名下零流入 · 特定关系人代收代持</div>
+      <table class="tbl"><thead><tr><th>脱敏主体</th><th>操作角色</th><th>利益路径</th><th>风险判定</th></tr></thead><tbody><tr class="hot" style="--shot-start:6.70s;--d:0.35s;"><td>李**</td><td>配偶亲属</td><td>前台沟通请托</td><td><span class="tag bad">异常</span></td></tr><tr class="hot" style="--shot-start:6.70s;--d:0.63s;"><td>张**</td><td>司机秘书</td><td>代收财物转交</td><td><span class="tag bad">异常</span></td></tr><tr class="hot" style="--shot-start:6.70s;--d:0.91s;"><td>王**</td><td>商人老板</td><td>出面收受好处</td><td><span class="tag bad">异常</span></td></tr><tr class="" style="--shot-start:6.70s;--d:1.19s;"><td>赵**</td><td>普通往来</td><td>合规业务对接</td><td><span class="tag ok">正常</span></td></tr></tbody></table></div></div>
+      <div class="mod-ft"><span class="ft-key">研判命中</span><span>命中：我办事、他收钱，行贿人只见代理人</span></div>
+    </div>
+    <style>@keyframes lit2{0%,100%{box-shadow:0 8px 26px rgba(12,24,40,.10);border-color:rgba(var(--red-rgb),.14);}12%,85%{box-shadow:0 10px 44px rgba(var(--hit-rgb),.30);border-color:var(--hit);}}</style>
+    <div class="mod mod-right" style="left:840px;top:470px;width:760px;height:560px;--shot-start:10.20s;animation:lit2 3.80s linear 10.20s both;">
+      <div class="mod-hd">
+        <div class="mod-no">03</div>
+        <div class="mod-hd-t"><b>不打招呼，饭局上心领神会</b><span>职权行为比对 · 请托事项关联</span></div>
+        <div class="mod-live"><i></i>已命中</div>
+      </div>
+      <div class="mod-bd">
+    <div class="viz viz-split">
+      <div class="sp-col sp-left"><div class="sp-h ok">正常履职</div><ul><li style="--shot-start:10.20s;--d:0.35s;">依规提出明确要求</li><li style="--shot-start:10.20s;--d:0.60s;">本人直接收受财物</li><li style="--shot-start:10.20s;--d:0.85s;">资金进本人账户</li></ul></div>
+      <div class="sp-vs">VS</div>
+      <div class="sp-col sp-right"><div class="sp-h bad">间接化伪装</div><ul><li style="--shot-start:10.20s;--d:0.45s;">同意见面 · 出席站台</li><li style="--shot-start:10.20s;--d:0.70s;">财物授意交第三人</li><li style="--shot-start:10.20s;--d:0.95s;">安排借款、投资、运作</li></ul></div>
+    </div></div>
+      <div class="mod-ft"><span class="ft-key">研判命中</span><span>命中：不出面、不收钱，照样是权钱交易</span></div>
+    </div>
+    <style>@keyframes lit3{0%,100%{box-shadow:0 8px 26px rgba(12,24,40,.10);border-color:rgba(var(--red-rgb),.14);}12%,85%{box-shadow:0 10px 44px rgba(var(--hit-rgb),.30);border-color:var(--hit);}}</style>
+    <div class="mod mod-left" style="left:40px;top:1080px;width:760px;height:560px;--shot-start:13.70s;animation:lit3 3.80s linear 13.70s both;">
+      <div class="mod-hd">
+        <div class="mod-no">04</div>
+        <div class="mod-hd-t"><b>有借有还，账面做得像真交易</b><span>民事交易实质审查 · 对价与履职核验</span></div>
+        <div class="mod-live"><i></i>已命中</div>
+      </div>
+      <div class="mod-bd"><div class="viz viz-contracts"><div class="ct-list"><div class="ct-card" style="--shot-start:13.70s;--d:0.35s;"><div class="ct-t">高息放贷</div><div class="ct-m">无资金需求也放贷收息</div><div class="ct-f bad">借贷型伪装</div></div><div class="ct-card" style="--shot-start:13.70s;--d:0.70s;"><div class="ct-t">无偿借款</div><div class="ct-m">长期占用 · 案发前还本</div><div class="ct-f bad">制造有借有还</div></div><div class="ct-card" style="--shot-start:13.70s;--d:1.05s;"><div class="ct-t">亲属吃空饷</div><div class="ct-m">挂名领高薪 · 无实质劳动</div><div class="ct-f bad">薪酬劳务型伪装</div></div></div></div></div>
+      <div class="mod-ft"><span class="ft-key">研判命中</span><span>命中：有合同有流水，却没有真实对价</span></div>
+    </div>
+    <style>@keyframes lit4{0%,100%{box-shadow:0 8px 26px rgba(12,24,40,.10);border-color:rgba(var(--red-rgb),.14);}12%,85%{box-shadow:0 10px 44px rgba(var(--hit-rgb),.30);border-color:var(--hit);}}</style>
+    <div class="mod mod-right" style="left:840px;top:1080px;width:760px;height:560px;--shot-start:17.20s;animation:lit4 3.80s linear 17.20s both;">
+      <div class="mod-hd">
+        <div class="mod-no">05</div>
+        <div class="mod-hd-t"><b>亏了对方担，赚了归自己</b><span>交易价格与风险承担 · 异常度比对</span></div>
+        <div class="mod-live"><i></i>已命中</div>
+      </div>
+      <div class="mod-bd"><div class="viz viz-bars"><div class="hb-list"><div class="hb-item" style="--shot-start:17.20s;--d:0.35s;"><div class="hb-lab">明显低价买房</div><div class="hb-track"><div class="hb-fill hot" style="width:76%"></div></div><div class="hb-val hot">低价</div></div><div class="hb-item" style="--shot-start:17.20s;--d:0.60s;"><div class="hb-lab">明显高价卖房</div><div class="hb-track"><div class="hb-fill hot" style="width:68%"></div></div><div class="hb-val hot">高价</div></div><div class="hb-item" style="--shot-start:17.20s;--d:0.85s;"><div class="hb-lab">虚增中间环节</div><div class="hb-track"><div class="hb-fill hot" style="width:90%"></div></div><div class="hb-val hot">转手套利</div></div><div class="hb-item" style="--shot-start:17.20s;--d:1.10s;"><div class="hb-lab">无风险固定分红</div><div class="hb-track"><div class="hb-fill hot" style="width:96%"></div></div><div class="hb-val hot">零风险</div></div></div></div></div>
+      <div class="mod-ft"><span class="ft-key">研判命中</span><span>命中：无风险、固定收益，背离风险自负逻辑</span></div>
+    </div>
+    <style>@keyframes lit5{0%,100%{box-shadow:0 8px 26px rgba(12,24,40,.10);border-color:rgba(var(--red-rgb),.14);}12%,85%{box-shadow:0 10px 44px rgba(var(--hit-rgb),.30);border-color:var(--hit);}}</style>
+    <div class="mod mod-wide" style="left:120px;top:1690px;width:1400px;height:500px;--shot-start:20.70s;animation:lit5 3.80s linear 20.70s both;">
+      <div class="mod-hd">
+        <div class="mod-no">06</div>
+        <div class="mod-hd-t"><b>22个纸箱，压得上不了地库斜坡</b><span>现金交割特征 · 物理隔绝资金链</span></div>
+        <div class="mod-live"><i></i>已命中</div>
+      </div>
+      <div class="mod-bd"><div class="viz viz-flow"><div class="fl-row"><div class="fl-node hot" style="--shot-start:20.70s;--d:0.35s;"><div class="fl-t">大额现金</div><div class="fl-s">成箱交割 · 无电子记录</div></div><div class="fl-arrow" style="--shot-start:20.70s;--d:0.55s;">›</div><div class="fl-node hot" style="--shot-start:20.70s;--d:0.67s;"><div class="fl-t">第三人账户</div><div class="fl-s">借名存现 · 混同经营资金</div></div><div class="fl-arrow" style="--shot-start:20.70s;--d:0.87s;">›</div><div class="fl-node hot" style="--shot-start:20.70s;--d:0.99s;"><div class="fl-t">物理藏匿</div><div class="fl-s">埋地、夹层 · 脱离监管</div></div><div class="fl-arrow" style="--shot-start:20.70s;--d:1.19s;">›</div><div class="fl-node hot" style="--shot-start:20.70s;--d:1.31s;"><div class="fl-t">地下钱庄</div><div class="fl-s">借道汇往境外</div></div></div></div></div>
+      <div class="mod-ft"><span class="ft-key">研判命中</span><span>通报：某省原副省长一次收受现金4000余万 · 22箱</span></div>
+    </div>
+    <style>@keyframes lit6{0%,100%{box-shadow:0 8px 26px rgba(12,24,40,.10);border-color:rgba(var(--red-rgb),.14);}12%,85%{box-shadow:0 10px 44px rgba(var(--hit-rgb),.30);border-color:var(--hit);}}</style>
+    <div class="mod mod-wide" style="left:120px;top:2240px;width:1400px;height:560px;--shot-start:24.20s;animation:lit6 3.80s linear 24.20s both;">
+      <div class="mod-hd">
+        <div class="mod-no">07</div>
+        <div class="mod-hd-t"><b>看关系、看对价、看风险</b><span>综合研判 · 伪装特征逐项核验</span></div>
+        <div class="mod-live"><i></i>已命中</div>
+      </div>
+      <div class="mod-bd"><div class="viz viz-recall"><div class="rc-list"><div class="rc-item hot" style="--shot-start:24.20s;--d:0.30s;"><span class="rc-mark">↺</span><span class="rc-t">本人名下零流入</span><span class="rc-s hot">穿透特定关系人</span></div><div class="rc-item hot" style="--shot-start:24.20s;--d:0.55s;"><span class="rc-mark">↺</span><span class="rc-t">有合同无实质劳动</span><span class="rc-s hot">核对考勤与履职</span></div><div class="rc-item hot" style="--shot-start:24.20s;--d:0.80s;"><span class="rc-mark">↺</span><span class="rc-t">无风险固定收益</span><span class="rc-s hot">核对出资与亏损</span></div><div class="rc-item hot" style="--shot-start:24.20s;--d:1.05s;"><span class="rc-mark">↺</span><span class="rc-t">资金与职权脱钩</span><span class="rc-s hot">对齐请托时间线</span></div><div class="rc-item hot" style="--shot-start:24.20s;--d:1.30s;"><span class="rc-mark">↺</span><span class="rc-t">大额现金交易</span><span class="rc-s hot">追查来源与去向</span></div></div></div></div>
+      <div class="mod-ft"><span class="ft-key">研判命中</span><span>结论：形式越像合法交易，越要查实质对价</span></div>
+    </div>
+    <div class="desk-watermark">廉政风险智能研判平台 · 模拟演示界面</div>
+  </div></div>
+  <div class="final">
+    <div class="final-tag">三看穿透伪装</div>
+    <div class="final-title">看关系、看对价、看风险，伪装挡不住核查</div>
+    <div class="final-line"></div>
+    <div class="final-sub">间接化 · 民事化 · 现金化</div>
+  </div>
+  
+    <div class="cover">
+      <div class="cv-top"><span class="cv-badge">廉政风险智能研判平台</span><span>实时巡屏 · 手法识别</span></div>
+      <div class="cv-lines"><div class="cv-line cv-white" style="font-size:128px;margin-top:0px">钱不进本人账户</div><div class="cv-line cv-dim" style="font-size:56px;margin-top:10px">3种伪装</div><div class="cv-line cv-gold" style="font-size:142px;margin-top:14px">照样算受贿</div><div class="cv-line cv-white" style="font-size:58px;margin-top:24px">间接化 · 民事化 · 现金化</div><div class="cv-line cv-dim" style="font-size:44px;margin-top:16px">白手套 / 借贷 / 投资 / 22箱现金</div></div>
+      <div class="cv-foot">手法解读 · 据公开纪法文章</div>
+    </div>
+  <div class="status">
+    <div class="st-line1"><span>数据源：<em>公开纪法文章 · 说纪谈法</em></span><span>模型版本 V3.2</span><span>状态：研判完成</span></div>
+    <div class="st-line2"><span>手法解读 · 据公开纪法文章</span><span>画面为模拟演示 · 非真实办案画面</span></div>
+  </div>
+</div></body></html>
