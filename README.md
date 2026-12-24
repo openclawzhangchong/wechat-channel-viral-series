@@ -26,12 +26,13 @@
 - **B 三屏叙事**：`render_three_scene.py`，预警弹窗 → 自动点查询 → 后台预警 → 高危建议立案；支持真实案例双标注。
 - **C 清单解读**：`render_eight_scene.py`，任意页数、每页一种可视化，适合政策/巡察要点。
 - **D 查账追踪**：`render_trace_scene.py`，贯穿全程的 5 步进度条（扫描→比对→溯源→穿透→研判）+ 5 种侦查可视化，适合把同一真实案例换叙事形态重做。
+- **G 剧情推演（JS 驱动）**：`render_story_scene.py`，手机竖屏真实 JS 时间轴 `window.__wbSeek(t)`，把「王某某 → 6222 脱敏账户 → 比对确认 → 牵出会所/宴请/礼品 → 串回同一主体」演成一条前后关联的剧情，慢速弹窗滚动 + 打字机 + 生长中的 SVG 链路图；48s（≤50s），金额与账户标注模拟数据。
 - **F 深度思考滚动**：`render_reasoning_scene.py`，手机竖屏模拟大模型 chain-of-thought，慢速滚动逐条「检索→比对→命中→关联」，最后用图谱把线索串回同一主体；纯前端 CSS 动画，默认 48s（≤50s），适合脱敏官方通报。
 - **E 后台运镜（一镜到底巡屏）**：`render_console_scene.py`，整期是一张电脑端后台大画布 + 固定客户端外壳，镜头用一条 30 秒 CSS 轨道连续推拉/横移到 7 个模块、左侧导航同步高亮，适合「全后台截图 + 运镜」需求。配置样例与踩坑速查见 `skill/SKILL.md` 的「Template E 复现速查」。
 
-**配色轮换**：模板 C / D / E / F 支持 `--theme crimson|navy|jade|violet|slate`（见 `skill/SKILL.md` 的 Color theme rotation）。换色只改外框主色，白底后台卡片、五行封面、双标注、片尾徽章保持不变。同一主色不连续用两期。
+**配色轮换**：模板 C / D / E / F / G 支持 `--theme crimson|navy|jade|violet|slate`（见 `skill/SKILL.md` 的 Color theme rotation）。换色只改外框主色，白底后台卡片、五行封面、双标注、片尾徽章保持不变。同一主色不连续用两期。
 
-**锁定时长与配音**：模板 A–E 成片固定 30.0 秒；模板 F 为 48.0 秒（用户要求不超过 50 秒）。内置配音 28.08 秒一律按原速播放（不做变速），不足部分补静音。
+**锁定时长与配音**：模板 A–E 成片固定 30.0 秒；模板 F / G 为 48.0 秒（用户要求不超过 50 秒）。内置配音 28.08 秒一律按原速播放（不做变速），不足部分补静音。
 
 ## 安装
 
@@ -72,6 +73,9 @@ python skill/scripts/render_console_scene.py --config skill/assets/episode-11-co
 # 模板 F，手机竖屏深度思考滚动（藏蓝主题）
 python skill/scripts/render_reasoning_scene.py --config skill/assets/episode-12-reasoning-scroll.json --output out.html --theme navy
 
+# 模板 G，JS 剧情推演（藏蓝主题）
+python skill/scripts/render_story_scene.py --config skill/assets/episode-12-story-graph.json --output out.html --theme navy
+
 # HTML → MP4（默认原速配音，30 秒）
 python skill/scripts/render_video.py --html out.html --output out.mp4
 ```
@@ -102,10 +106,10 @@ python skill/scripts/archive_episode.py \
 │   ├── epNN-成片.mp4 / 封面.png / 录制页.html / 配置.json / 发布文案.md
 │   └── frames/                    示例帧
 └── skill/                         可安装的 WorkBuddy 技能
-    ├── SKILL.md                   技能定义、六模板、配色轮换、模板E/F复现速查、真实案例规则
+    ├── SKILL.md                   技能定义、七模板、配色轮换、模板E/F/G复现速查、真实案例规则
     ├── assets/                    模板、配音、各期配置样例（含 episode-11-console-camera.json）
     ├── references/                账号数据、候选池、真实案例库、八小时外红线库
-    └── scripts/                   六个渲染器 + 视频渲染器 + 主题库 + 归档脚本
+    └── scripts/                   七个渲染器 + 视频渲染器 + 主题库 + 归档脚本
 ```
 
 ## 合规声明
