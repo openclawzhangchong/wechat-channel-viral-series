@@ -1,0 +1,197 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>一份通报 · 4条线索逐条比对（模拟推演）</title><style>
+:root{--red:#a11212;--red-dark:#6d0b0b;--gold:#f0c96a;--gold-2:#e8b84b;--cream:#fff6e6;
+--cream-rgb:255,246,230;--gold-rgb:240,201,106;--red-rgb:161,18,18;--sys-red:#9e1414;--sys-rgb:158,20,20;
+--hit:#c62828;--hit-rgb:198,40,40;--hit-soft:#fdecec;--hit-soft-2:#fff4f4;--hit-line:#f7d9d9;--hit-ink:#c62828;
+--ok:#1f7a4d;--ok-soft:#e7f4ec;--ok-line:#c4d6cb;--ok-ink:#7fa98d;--red:#0d2b4d;--red-dark:#061729;--gold:#f5cf82;--gold-2:#e6b95c;--cream:#edf5ff;--cream-rgb:237,245,255;--gold-rgb:245,207,130;--red-rgb:13,43,77;--sys-red:#1c6096;--sys-rgb:28,96,150;--hit:#ff7a59;--hit-rgb:255,122,89;--hit-soft:#fff0e9;--hit-soft-2:#fff7f2;--hit-line:#ffd9c7;--hit-ink:#d95636;--ok:#2ab189;--ok-soft:#e6f7f1;--ok-line:#bfe9da;--ok-ink:#4e9e83;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#050c16;
+font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:#e9f1fb}
+.phone{position:relative;width:1080px;height:1920px;overflow:hidden;
+background:radial-gradient(circle at 50% 0%,rgba(var(--red-rgb),.55),transparent 55%),#050c16}
+/* 手机状态栏 + 顶栏 */
+.statusbar{position:absolute;left:0;top:0;width:1080px;height:64px;z-index:30;
+display:flex;align-items:center;justify-content:space-between;padding:0 54px;
+font-size:24px;font-weight:700;color:rgba(var(--cream-rgb),.82);background:rgba(4,10,20,.72)}
+.sb-r{display:flex;align-items:center;gap:14px}
+.sb-sig{letter-spacing:2px;font-size:20px}
+.sb-bat{width:46px;height:22px;border:2px solid rgba(var(--cream-rgb),.75);border-radius:5px;padding:3px;position:relative}
+.sb-bat:after{content:"";position:absolute;right:-7px;top:5px;width:4px;height:8px;background:rgba(var(--cream-rgb),.75);border-radius:0 2px 2px 0}
+.sb-bat i{display:block;width:76%;height:100%;background:var(--gold);border-radius:2px}
+.appbar{position:absolute;left:0;top:64px;width:1080px;height:112px;z-index:30;
+background:rgba(var(--red-dark),.92);border-bottom:1px solid rgba(var(--gold-rgb),.28);
+padding:0 48px;display:flex;align-items:center;gap:18px}
+.app-ico{width:56px;height:56px;border-radius:14px;background:rgba(var(--gold-rgb),.16);
+border:1.5px solid rgba(var(--gold-rgb),.55);display:flex;align-items:center;justify-content:center;
+font-size:30px;color:var(--gold)}
+.app-t{display:flex;flex-direction:column;gap:4px}
+.app-t b{font-size:30px;color:var(--cream);font-weight:800}
+.app-t span{font-size:19px;color:rgba(var(--cream-rgb),.60)}
+.app-on{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:18px;color:var(--gold);
+background:rgba(var(--gold-rgb),.12);border:1px solid rgba(var(--gold-rgb),.30);padding:7px 14px;border-radius:20px}
+.app-on i{width:9px;height:9px;border-radius:50%;background:#4fd1a1}
+.prog{position:absolute;left:0;top:176px;width:1080px;height:5px;z-index:31;background:rgba(var(--cream-rgb),.10)}
+.prog i{display:block;height:100%;width:100%;transform-origin:0 50%;background:linear-gradient(90deg,var(--gold),var(--hit));
+animation:progGrow 48.00s linear both}
+@keyframes progGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* 滚动视口 */
+.win{position:absolute;left:0;top:181px;width:1080px;height:1655px;overflow:hidden;z-index:10}
+.stream{position:absolute;left:0;top:0;width:1080px;animation:streamScroll 48.00s linear both;will-change:transform}
+.slot{height:1100px;display:flex;align-items:flex-start;justify-content:center;padding:60px 44px}
+/* 卡片 */
+.card{width:992px;height:980px;border-radius:30px;padding:44px 46px;display:flex;flex-direction:column;
+background:linear-gradient(165deg,rgba(18,34,56,.96),rgba(10,20,36,.96));
+border:2px solid rgba(var(--gold-rgb),.22);box-shadow:0 18px 60px rgba(0,0,0,.45);
+position:relative;overflow:hidden}
+.card:before{content:"";position:absolute;left:0;top:0;width:100%;height:6px;
+background:linear-gradient(90deg,var(--gold),var(--hit),transparent)}
+.c-hd{display:flex;align-items:center;gap:14px;font-size:22px;color:rgba(var(--cream-rgb),.78)}
+.c-ico{font-size:26px;font-weight:900;color:var(--gold);background:rgba(var(--gold-rgb),.14);
+border:1px solid rgba(var(--gold-rgb),.42);border-radius:10px;padding:4px 12px}
+.c-tag{font-weight:700;letter-spacing:1px}
+.c-period{color:var(--gold);font-weight:700}
+.c-state{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:19px;color:var(--gold)}
+.c-state i{width:10px;height:10px;border-radius:50%;background:var(--gold);animation:blink 1.3s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.c-title{margin-top:34px;font-size:58px;font-weight:900;color:var(--cream);line-height:1.18;letter-spacing:1px}
+.th-box{margin-top:36px;padding:28px 30px;border-radius:18px;background:rgba(4,11,22,.72);
+border:1px solid rgba(var(--cream-rgb),.12);border-left:5px solid var(--gold);
+display:flex;flex-direction:column;gap:22px}
+.th-row{font-size:27px;line-height:1.4;color:rgba(var(--cream-rgb),.86);font-weight:600;
+animation-name:thIn;animation-duration:.55s;animation-timing-function:ease-out;animation-fill-mode:both;
+animation-delay:calc(var(--cs) + var(--d))}
+.th-ar{color:var(--gold);margin-right:10px;font-weight:900}
+.c-hit{margin-top:auto;display:flex;align-items:center;gap:16px;padding:26px 28px;border-radius:16px;
+background:rgba(var(--hit-rgb),.18);border:1.5px solid rgba(var(--hit-rgb),.55);
+font-size:29px;font-weight:800;color:var(--cream);line-height:1.35;
+animation:hitIn .55s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(var(--cs) + 1.90s)}
+.hit-k{flex:none;font-size:21px;padding:7px 15px;border-radius:8px;background:var(--hit);color:#fff}
+.c-link{margin-top:18px;font-size:21px;color:var(--gold);opacity:.9;
+animation:thIn .5s both;animation-delay:calc(var(--cs) + 2.35s)}
+@keyframes thIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes hitIn{from{opacity:0;transform:scale(.97) translateY(14px)}to{opacity:1;transform:none}}
+/* 串联卡 */
+.chain-sub{margin-top:22px;display:flex;align-items:center;gap:14px;font-size:22px;color:rgba(var(--cream-rgb),.72)}
+.chain-subj{font-size:27px;font-weight:900;color:var(--gold)}
+.chain-graph{margin-top:24px;position:relative;width:900px;height:260px}
+.graph-svg{width:900px;height:260px}
+.g-line{fill:none;stroke:var(--hit);stroke-width:4;stroke-dasharray:420;stroke-dashoffset:420;
+animation:drawLine .8s ease-out both;animation-delay:calc(var(--cs) + var(--d))}
+@keyframes drawLine{to{stroke-dashoffset:0}}
+.g-core{fill:rgba(var(--gold-rgb),.16);stroke:var(--gold);stroke-width:3}
+.g-core-t{fill:var(--gold);font-size:34px;font-weight:900}
+.g-labs{position:absolute;inset:0;pointer-events:none}
+.g-labs span{position:absolute;left:0;width:220px;text-align:right;font-size:21px;color:var(--cream);font-weight:700;animation:thIn .45s both;animation-delay:calc(var(--cs) + var(--d))}
+.tl-row{margin-top:50px;display:flex;gap:12px}
+.tl-n{flex:1;background:rgba(var(--cream-rgb),.06);border:1px solid rgba(var(--cream-rgb),.14);
+border-radius:12px;padding:14px 12px;display:flex;flex-direction:column;gap:6px;
+animation:thIn .45s both;animation-delay:calc(var(--cs) + var(--d))}
+.tl-n b{font-size:24px;color:var(--gold)}
+.tl-n span{font-size:19px;color:rgba(var(--cream-rgb),.78);line-height:1.3}
+/* 结论卡 */
+.vd-list{margin-top:36px;display:flex;flex-direction:column;gap:20px}
+.vd-l{font-size:32px;font-weight:800;color:var(--cream);padding:22px 26px;border-radius:14px;
+background:rgba(var(--hit-rgb),.14);border-left:6px solid var(--hit);
+animation:hitIn .55s both;animation-delay:calc(var(--cs) + var(--d))}
+.vd-cta{margin-top:auto;font-size:26px;color:var(--gold);text-align:center;padding:20px;
+border-top:1px solid rgba(var(--gold-rgb),.25)}
+/* 封面覆盖层 */
+.cover{position:absolute;left:0;top:181px;width:1080px;height:1655px;z-index:25;display:flex;flex-direction:column;
+background:linear-gradient(160deg,rgba(var(--red-rgb),.97),rgba(var(--red-rgb),.90));
+animation:coverFade 48s linear both;pointer-events:none}
+.cv-top{padding:40px 60px 0;display:flex;align-items:center;gap:16px;font-size:22px;color:rgba(var(--cream-rgb),.80)}
+.cv-top b{color:var(--gold);border:1.5px solid rgba(var(--gold-rgb),.6);padding:7px 16px;border-radius:8px}
+.cv-lines{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 60px}
+.cv-line{font-weight:900;line-height:1.15;white-space:nowrap}
+.cv-white{color:var(--cream)}.cv-gold{color:var(--gold)}.cv-dim{color:rgba(var(--cream-rgb),.58);font-weight:700}
+.cv-foot{padding:0 60px 130px;font-size:21px;color:rgba(var(--cream-rgb),.66)}
+@keyframes coverFade{0%,4.792%{opacity:1}6.667%,100%{opacity:0}}
+/* 底栏 + 双标注 */
+.bottom{position:absolute;left:0;bottom:0;width:1080px;height:84px;z-index:30;
+background:rgba(4,10,20,.90);border-top:1px solid rgba(var(--gold-rgb),.25);
+padding:10px 44px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.bt-1{font-size:18px;color:rgba(var(--cream-rgb),.62)}
+.bt-2{display:flex;justify-content:space-between;font-size:18px;color:rgba(var(--cream-rgb),.88)}
+.bt-2 span:last-child{color:var(--gold)}
+.home{position:absolute;left:50%;bottom:6px;width:180px;height:6px;margin-left:-90px;
+border-radius:3px;background:rgba(var(--cream-rgb),.45);z-index:31}
+</style><style>@keyframes streamScroll{0.000%{transform:translate3d(0,0.00px,0);animation-timing-function:linear;}5.208%{transform:translate3d(0,0.00px,0);animation-timing-function:cubic-bezier(.35,.06,.25,1);}11.458%{transform:translate3d(0,60.00px,0);animation-timing-function:linear;}16.104%{transform:translate3d(0,60.00px,0);animation-timing-function:cubic-bezier(.35,.06,.25,1);}22.354%{transform:translate3d(0,-1040.00px,0);animation-timing-function:linear;}30.708%{transform:translate3d(0,-1040.00px,0);animation-timing-function:cubic-bezier(.35,.06,.25,1);}36.958%{transform:translate3d(0,-2140.00px,0);animation-timing-function:linear;}45.312%{transform:translate3d(0,-2140.00px,0);animation-timing-function:cubic-bezier(.35,.06,.25,1);}51.562%{transform:translate3d(0,-3240.00px,0);animation-timing-function:linear;}59.917%{transform:translate3d(0,-3240.00px,0);animation-timing-function:cubic-bezier(.35,.06,.25,1);}66.167%{transform:translate3d(0,-4340.00px,0);animation-timing-function:linear;}74.521%{transform:translate3d(0,-4340.00px,0);animation-timing-function:cubic-bezier(.35,.06,.25,1);}80.771%{transform:translate3d(0,-5440.00px,0);animation-timing-function:linear;}88.188%{transform:translate3d(0,-5440.00px,0);animation-timing-function:cubic-bezier(.35,.06,.25,1);}94.438%{transform:translate3d(0,-6540.00px,0);animation-timing-function:linear;}100.000%{transform:translate3d(0,-6540.00px,0);animation-timing-function:cubic-bezier(.35,.06,.25,1);}100.000%{transform:translate3d(0,-6540.00px,0);animation-timing-function:linear;}}.fc0{animation:fc0 48.00s linear both;}.fc1{animation:fc1 48.00s linear both;}.fc2{animation:fc2 48.00s linear both;}.fc3{animation:fc3 48.00s linear both;}.fc4{animation:fc4 48.00s linear both;}.fc5{animation:fc5 48.00s linear both;}.fc6{animation:fc6 48.00s linear both;}@keyframes fc0{0%{opacity:.42;border-color:rgba(var(--gold-rgb),.12);box-shadow:0 10px 30px rgba(0,0,0,.35)}5.208%{opacity:.42;border-color:rgba(var(--gold-rgb),.12);box-shadow:0 10px 30px rgba(0,0,0,.35)}11.458%{opacity:1;border-color:rgba(var(--gold-rgb),.62);box-shadow:0 18px 60px rgba(0,0,0,.55),0 0 0 3px rgba(var(--gold-rgb),.10)}16.104%{opacity:1;border-color:rgba(var(--gold-rgb),.62);box-shadow:0 18px 60px rgba(0,0,0,.55),0 0 0 3px rgba(var(--gold-rgb),.10)}16.938%{opacity:.42;border-color:rgba(var(--gold-rgb),.12);box-shadow:0 10px 30px rgba(0,0,0,.35)}100%{opacity:.42;border-color:rgba(var(--gold-rgb),.12);box-shadow:0 10px 30px rgba(0,0,0,.35)}}@keyframes fc1{0%{opacity:.42;border-color:rgba(var(--gold-rgb),.12);box-shadow:0 10px 30px rgba(0,0,0,.35)}16.104%{opacity:.42;border-color:rgba(var(--gold-rgb),.12);box-shadow:0 10px 30px rgba(0,0,0,.35)}22.354%{opacity:1;border-color:rgba(var(--gold-rgb),.62);box-shadow:0 18px 60px rgba(0,0,0,.55),0 0 0 3px rgba(var(--gold-rgb),.10)}30.708%{opacity:1;border-color:rgba(var(--gold-rgb),.62);box-shadow:0 18px 60px rgba(0,0,0,.55),0 0 0 3px rgba(var(--gold-rgb),.10)}31.542%{opacity:.42;border-color:rgba(var(--gold-rgb),.12);box-shadow:0 10px 30px rgba(0,0,0,.35)}100%{opacity:.42;border-color:rgba(var(--gold-rgb),.12);box-shadow:0 10px 30px rgba(0,0,0,.35)}}@keyframes fc2{0%{opacity:.42;border-color:rgba(var(--gold-rgb),.12);box-shadow:0 10px 30px rgba(0,0,0,.35)}30.708%{opacity:.42;border-color:rgba(var(--gold-rgb),.12);box-shadow:0 10px 30px rgba(0,0,0,.35)}36.958%{opacity:1;border-color:rgba(var(--gold-rgb),.62);box-shadow:0 18px 60px rgba(0,0,0,.55),0 0 0 3px rgba(var(--gold-rgb),.10)}45.312%{opacity:1;border-color:rgba(var(--gold-rgb),.62);box-shadow:0 18px 60px rgba(0,0,0,.55),0 0 0 3px rgba(var(--gold-rgb),.10)}46.146%{opacity:.42;border-color:rgba(var(--gold-rgb),.12);box-shadow:0 10px 30px rgba(0,0,0,.35)}100%{opacity:.42;border-color:rgba(var(--gold-rgb),.12);box-shadow:0 10px 30px rgba(0,0,0,.35)}}@keyframes fc3{0%{opacity:.42;border-color:rgba(var(--gold-rgb),.12);box-shadow:0 10px 30px rgba(0,0,0,.35)}45.312%{opacity:.42;border-color:rgba(var(--gold-rgb),.12);box-shadow:0 10px 30px rgba(0,0,0,.35)}51.562%{opacity:1;border-color:rgba(var(--gold-rgb),.62);box-shadow:0 18px 60px rgba(0,0,0,.55),0 0 0 3px rgba(var(--gold-rgb),.10)}59.917%{opacity:1;border-color:rgba(var(--gold-rgb),.62);box-shadow:0 18px 60px rgba(0,0,0,.55),0 0 0 3px rgba(var(--gold-rgb),.10)}60.750%{opacity:.42;border-color:rgba(var(--gold-rgb),.12);box-shadow:0 10px 30px rgba(0,0,0,.35)}100%{opacity:.42;border-color:rgba(var(--gold-rgb),.12);box-shadow:0 10px 30px rgba(0,0,0,.35)}}@keyframes fc4{0%{opacity:.42;border-color:rgba(var(--gold-rgb),.12);box-shadow:0 10px 30px rgba(0,0,0,.35)}59.917%{opacity:.42;border-color:rgba(var(--gold-rgb),.12);box-shadow:0 10px 30px rgba(0,0,0,.35)}66.167%{opacity:1;border-color:rgba(var(--gold-rgb),.62);box-shadow:0 18px 60px rgba(0,0,0,.55),0 0 0 3px rgba(var(--gold-rgb),.10)}74.521%{opacity:1;border-color:rgba(var(--gold-rgb),.62);box-shadow:0 18px 60px rgba(0,0,0,.55),0 0 0 3px rgba(var(--gold-rgb),.10)}75.354%{opacity:.42;border-color:rgba(var(--gold-rgb),.12);box-shadow:0 10px 30px rgba(0,0,0,.35)}100%{opacity:.42;border-color:rgba(var(--gold-rgb),.12);box-shadow:0 10px 30px rgba(0,0,0,.35)}}@keyframes fc5{0%{opacity:.42;border-color:rgba(var(--gold-rgb),.12);box-shadow:0 10px 30px rgba(0,0,0,.35)}74.521%{opacity:.42;border-color:rgba(var(--gold-rgb),.12);box-shadow:0 10px 30px rgba(0,0,0,.35)}80.771%{opacity:1;border-color:rgba(var(--gold-rgb),.62);box-shadow:0 18px 60px rgba(0,0,0,.55),0 0 0 3px rgba(var(--gold-rgb),.10)}88.188%{opacity:1;border-color:rgba(var(--gold-rgb),.62);box-shadow:0 18px 60px rgba(0,0,0,.55),0 0 0 3px rgba(var(--gold-rgb),.10)}89.021%{opacity:.42;border-color:rgba(var(--gold-rgb),.12);box-shadow:0 10px 30px rgba(0,0,0,.35)}100%{opacity:.42;border-color:rgba(var(--gold-rgb),.12);box-shadow:0 10px 30px rgba(0,0,0,.35)}}@keyframes fc6{0%{opacity:.42;border-color:rgba(var(--gold-rgb),.12);box-shadow:0 10px 30px rgba(0,0,0,.35)}88.188%{opacity:.42;border-color:rgba(var(--gold-rgb),.12);box-shadow:0 10px 30px rgba(0,0,0,.35)}94.438%{opacity:1;border-color:rgba(var(--gold-rgb),.62);box-shadow:0 18px 60px rgba(0,0,0,.55),0 0 0 3px rgba(var(--gold-rgb),.10)}100.000%{opacity:1;border-color:rgba(var(--gold-rgb),.62);box-shadow:0 18px 60px rgba(0,0,0,.55),0 0 0 3px rgba(var(--gold-rgb),.10)}100%{opacity:1;border-color:rgba(var(--gold-rgb),.62);box-shadow:0 18px 60px rgba(0,0,0,.55),0 0 0 3px rgba(var(--gold-rgb),.10)}}</style></head>
+<body data-total="48.00"><div class="phone">
+  <div class="statusbar"><span>20:36</span><div class="sb-r"><span class="sb-sig">▂▄▆</span>
+    <span>5G</span><span class="sb-bat"><i></i></span></div></div>
+  <div class="appbar"><div class="app-ico">✦</div><div class="app-t">
+    <b>廉政线索智能比对</b><span>公开通报数据 · 模拟深度思考</span></div><div class="app-on"><i></i>模拟推演中</div></div>
+  <div class="prog"><i></i></div>
+  <div class="win"><div class="stream">
+    <div class="slot"><div class="card fc0 card-intro" style="--cs:5.50s">
+      <div class="c-hd"><span class="c-ico">✦</span><span class="c-tag">深度推演 · 初始化</span>
+        <span class="c-state"><i></i>正在比对</span></div>
+      <div class="c-title">载入公开通报，开始逐项比对</div>
+      <div class="th-box"><div class="th-row" style="--cs:5.50s;--d:0.25s"><span class="th-ar">▸</span>解析通报要素：主体 / 时段 / 行为 / 对象</div><div class="th-row" style="--cs:5.50s;--d:0.90s"><span class="th-ar">▸</span>建立时间轴：2019 至 2025 · 至案发</div><div class="th-row" style="--cs:5.50s;--d:1.55s"><span class="th-ar">▸</span>拆分为独立线索，逐条检索核验</div></div>
+      <div class="c-hit"><span class="hit-k">已载入</span><span>已识别 4 组待比对线索</span></div>
+      <div class="c-link">先按行为拆分，再逐项与任职时段对齐</div>
+    </div></div>
+    <div class="slot"><div class="card fc1 card-clue" style="--cs:10.73s">
+      <div class="c-hd"><span class="c-ico">01</span><span class="c-tag">线索一 · 礼金</span>
+        <span class="c-period">2023—2025</span><span class="c-state"><i></i>比对中</span></div>
+      <div class="c-title">违规收受私营企业主礼金</div>
+      <div class="th-box"><div class="th-row" style="--cs:10.73s;--d:0.25s"><span class="th-ar">▸</span>检索：某自治区任职期间往来记录</div><div class="th-row" style="--cs:10.73s;--d:0.90s"><span class="th-ar">▸</span>比对：职务权限 ↔ 私营企业主礼金</div><div class="th-row" style="--cs:10.73s;--d:1.55s"><span class="th-ar">▸</span>关联：收受时段与履职期间高度重合</div></div>
+      <div class="c-hit"><span class="hit-k">命中</span><span>违规收受私营企业主所送礼金</span></div>
+      <div class="c-link">↳ 与线索②③同属 2023—2025 任职期间，指向同一利益方</div>
+    </div></div>
+    <div class="slot"><div class="card fc2 card-clue" style="--cs:17.74s">
+      <div class="c-hd"><span class="c-ico">02</span><span class="c-tag">线索二 · 私人会所</span>
+        <span class="c-period">2023—2025</span><span class="c-state"><i></i>比对中</span></div>
+      <div class="c-title">要求企业建场所，改成私人会所</div>
+      <div class="th-box"><div class="th-row" style="--cs:17.74s;--d:0.25s"><span class="th-ar">▸</span>检索：接待场所设立与装修配置</div><div class="th-row" style="--cs:17.74s;--d:0.90s"><span class="th-ar">▸</span>比对：出资方 ↔ 使用方 ↔ 经营属性</div><div class="th-row" style="--cs:17.74s;--d:1.55s"><span class="th-ar">▸</span>关联：豪华装修 · 餐饮住宿娱乐 · 不对外经营</div></div>
+      <div class="c-hit"><span class="hit-k">命中</span><span>在私人会所接受宴请，并饮用高档酒水</span></div>
+      <div class="c-link">↳ 由企业出钱建设、专供其使用，与线索一形成资金与服务双向对应</div>
+    </div></div>
+    <div class="slot"><div class="card fc3 card-clue" style="--cs:24.75s">
+      <div class="c-hd"><span class="c-ico">03</span><span class="c-tag">线索三 · 宴请</span>
+        <span class="c-period">2023—2025</span><span class="c-state"><i></i>比对中</span></div>
+      <div class="c-title">多次接受企业内部餐厅宴请</div>
+      <div class="th-box"><div class="th-row" style="--cs:24.75s;--d:0.25s"><span class="th-ar">▸</span>检索：企业内部餐厅宴请安排</div><div class="th-row" style="--cs:24.75s;--d:0.90s"><span class="th-ar">▸</span>比对：安排方身份 ↔ 可能影响公正执行公务</div><div class="th-row" style="--cs:24.75s;--d:1.55s"><span class="th-ar">▸</span>关联：多次发生 · 均饮用高档酒水</div></div>
+      <div class="c-hit"><span class="hit-k">命中</span><span>违规接受可能影响公正执行公务的宴请</span></div>
+      <div class="c-link">↳ 与线索②的会所宴请相互印证，消费场景不同、利益指向一致</div>
+    </div></div>
+    <div class="slot"><div class="card fc4 card-clue" style="--cs:31.76s">
+      <div class="c-hd"><span class="c-ico">04</span><span class="c-tag">线索四 · 礼品</span>
+        <span class="c-period">2019—至案发</span><span class="c-state"><i></i>比对中</span></div>
+      <div class="c-title">长期收受高档香烟等礼品</div>
+      <div class="th-box"><div class="th-row" style="--cs:31.76s;--d:0.25s"><span class="th-ar">▸</span>检索：2019 年以来礼品往来线索</div><div class="th-row" style="--cs:31.76s;--d:0.90s"><span class="th-ar">▸</span>比对：高档香烟等礼品 ↔ 私营企业主</div><div class="th-row" style="--cs:31.76s;--d:1.55s"><span class="th-ar">▸</span>关联：跨任期持续发生，早于 2023 年</div></div>
+      <div class="c-hit"><span class="hit-k">命中</span><span>多次违规收受私营企业主所送高档香烟等礼品</span></div>
+      <div class="c-link">↳ 把时间线前推至 2019 年，与前三组线索串成持续行为</div>
+    </div></div>
+    <div class="slot"><div class="card fc5 card-chain" style="--cs:38.77s">
+      <div class="c-hd"><span class="c-ico">⌘</span><span class="c-tag">线索串联 · 前后关联</span>
+        <span class="c-state"><i></i>已关联</span></div>
+      <div class="c-title">四条线索，串成同一条线</div>
+      <div class="chain-sub"><span class="chain-subj">孙**</span><span>某国家级机关原副主任委员</span></div>
+      <div class="chain-graph">
+        <svg viewBox="0 0 900 260" class="graph-svg">
+          <path class="g-line" style="--cs:38.77s;--d:0.25s" d="M240 42 C 320 42, 380 130, 480 130"/>
+          <path class="g-line" style="--cs:38.77s;--d:0.60s" d="M240 100 C 320 100, 390 130, 480 130"/>
+          <path class="g-line" style="--cs:38.77s;--d:0.95s" d="M240 160 C 320 160, 390 130, 480 130"/>
+          <path class="g-line" style="--cs:38.77s;--d:1.30s" d="M240 218 C 320 218, 380 130, 480 130"/>
+          <circle cx="480" cy="130" r="58" class="g-core"/>
+          <text x="480" y="142" text-anchor="middle" class="g-core-t">孙**</text>
+        </svg>
+        <div class="g-labs"><span style="--cs:38.77s;--d:0.35s;top:26px">① 礼金</span><span style="--cs:38.77s;--d:0.65s;top:84px">② 私人会所</span><span style="--cs:38.77s;--d:0.95s;top:142px">③ 宴请</span><span style="--cs:38.77s;--d:1.25s;top:200px">④ 礼品</span></div>
+      </div>
+      <div class="tl-row"><div class="tl-n" style="--cs:38.77s;--d:0.35s"><b>2019</b><span>高档香烟等礼品</span></div><div class="tl-n" style="--cs:38.77s;--d:0.65s"><b>2023</b><span>礼金 / 私人会所</span></div><div class="tl-n" style="--cs:38.77s;--d:0.95s"><b>2025</b><span>任职期间持续</span></div><div class="tl-n" style="--cs:38.77s;--d:1.25s"><b>案发</b><span>移送审查起诉</span></div></div>
+      <div class="c-hit"><span class="hit-k">综合研判</span><span>多项违反中央八项规定精神问题交织，时间跨度长、利益指向集中</span></div>
+    </div></div>
+    <div class="slot"><div class="card fc6 card-verdict" style="--cs:45.33s">
+      <div class="c-hd"><span class="c-ico">✓</span><span class="c-tag">据公开通报</span>
+        <span class="c-state"><i></i>通报结论</span></div>
+      <div class="c-title">处理结论</div>
+      <div class="vd-list"><div class="vd-l" style="--cs:45.33s;--d:0.20s">被开除党籍、开除公职</div><div class="vd-l" style="--cs:45.33s;--d:0.55s">涉嫌犯罪问题移送检察机关依法审查起诉</div><div class="vd-l" style="--cs:45.33s;--d:0.90s">姓名、职务、地域及企业均已脱敏，事实以官方通报为准</div></div>
+      <div class="vd-cta">线索前后可关联 · 画面为模拟推演，非真实办案画面</div>
+    </div></div></div></div>
+  <div class="cover"><div class="cv-top"><b>模拟推演</b><span>公开通报 · 已脱敏</span></div>
+    <div class="cv-lines"><div class="cv-line cv-white" style="font-size:128px;margin-top:0px">一份通报</div><div class="cv-line cv-dim" style="font-size:56px;margin-top:12px">4条问题</div><div class="cv-line cv-gold" style="font-size:128px;margin-top:14px">被逐条比对出来</div><div class="cv-line cv-white" style="font-size:50px;margin-top:26px">礼金 · 私人会所 · 宴请 · 高档礼品</div><div class="cv-line cv-dim" style="font-size:42px;margin-top:16px">模拟 AI 深度思考 · 线索前后关联</div></div><div class="cv-foot">主体：孙** · 某国家级机关原副主任委员</div></div>
+  <div class="bottom"><div class="bt-1">真实案例来源：官方公开通报（已脱敏）</div>
+    <div class="bt-2"><span>真实案例来源：官方公开通报（已脱敏）</span><span>画面为模拟演示 · 非真实办案画面</span></div></div>
+  <div class="home"></div>
+</div></body></html>
