@@ -1,0 +1,205 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>廉政线索推演 · 模拟演示</title><style>:root{--red:#0d2b4d;--red-dark:#061729;--gold:#f5cf82;--gold-2:#e6b95c;--cream:#edf5ff;--cream-rgb:237,245,255;--gold-rgb:245,207,130;--red-rgb:13,43,77;--sys-red:#1c6096;--sys-rgb:28,96,150;--hit:#ff7a59;--hit-rgb:255,122,89;--hit-soft:#fff0e9;--hit-soft-2:#fff7f2;--hit-line:#ffd9c7;--hit-ink:#d95636;--ok:#2ab189;--ok-soft:#e6f7f1;--ok-line:#bfe9da;--ok-ink:#4e9e83;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--red);
+  font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
+  color:var(--cream);-webkit-font-smoothing:antialiased}
+.phone{position:relative;width:1080px;height:1920px;overflow:hidden;
+  background:
+    radial-gradient(ellipse 900px 600px at 50% 260px,rgba(var(--gold-rgb),.14),transparent 70%),
+    linear-gradient(180deg,var(--red) 0%,var(--red-dark) 100%)}
+.grid{position:absolute;inset:0;opacity:.09;pointer-events:none;
+  background-image:linear-gradient(rgba(var(--cream-rgb),.5) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(var(--cream-rgb),.5) 1px,transparent 1px);
+  background-size:60px 60px}
+.status{position:absolute;left:0;top:0;width:1080px;height:72px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 54px;font-size:24px;font-weight:700;color:var(--cream);opacity:.85}
+.st-bars{display:flex;gap:8px;align-items:flex-end}
+.st-bars i{display:block;width:6px;background:var(--cream);border-radius:2px}
+.st-bars i:nth-child(1){height:10px}.st-bars i:nth-child(2){height:15px}
+.st-bars i:nth-child(3){height:20px}.st-bars i:nth-child(4){height:26px}
+.st-bat{width:44px;height:22px;border:2px solid var(--cream);border-radius:6px;
+  position:relative;padding:2px}.st-bat b{display:block;height:100%;width:78%;background:var(--cream);border-radius:2px}
+.appbar{position:absolute;left:0;top:72px;width:1080px;height:120px;
+  padding:18px 54px 0;background:rgba(0,0,0,.18);border-bottom:1px solid rgba(var(--gold-rgb),.24)}
+.app-title{font-size:38px;font-weight:800;letter-spacing:2px}
+.app-sub{font-size:22px;color:var(--gold);margin-top:6px;opacity:.9}
+.prog{position:absolute;left:0;bottom:0;height:5px;width:0;background:var(--gold);
+  box-shadow:0 0 14px rgba(var(--gold-rgb),.7)}
+
+/* ---------- 链路图 ---------- */
+.graph{position:absolute;left:0;top:192px;width:1080px;height:628px}
+.g-head{display:flex;align-items:center;justify-content:space-between;
+  padding:0 54px 10px;font-size:22px;letter-spacing:2px;color:var(--gold)}
+.g-head .pill{font-size:19px;padding:5px 16px;border-radius:20px;
+  border:1px solid rgba(var(--gold-rgb),.45);background:rgba(var(--gold-rgb),.10)}
+.g-canvas{position:relative;width:972px;height:560px;margin:0 auto}
+.g-svg{position:absolute;inset:0;width:972px;height:560px;overflow:visible}
+.g-svg path{fill:none;stroke:var(--gold);stroke-width:3;
+  stroke-linecap:round;stroke-dasharray:1000;stroke-dashoffset:1000;opacity:.9}
+.g-svg path.dash{stroke-dasharray:10 10;stroke-dashoffset:0;opacity:0}
+.g-svg circle{opacity:0}
+.node{position:absolute;background:rgba(var(--cream-rgb),.07);
+  border:2px solid rgba(var(--gold-rgb),.22);border-radius:18px;
+  padding:14px 20px;opacity:.32;transform:scale(.96);
+  transition:none;text-align:center}
+.node .n-tag{font-size:19px;color:var(--gold);letter-spacing:1px}
+.node .n-main{font-size:31px;font-weight:800;color:var(--cream);margin-top:5px;line-height:1.25}
+.node .n-sub{font-size:19px;color:var(--cream);opacity:.72;margin-top:5px}
+.node.hit{opacity:1;border-color:rgba(var(--gold-rgb),.85);
+  background:rgba(var(--cream-rgb),.12);box-shadow:0 0 34px rgba(var(--gold-rgb),.20)}
+.node.subject{border-color:rgba(var(--hit-rgb),.9);background:rgba(var(--hit-rgb),.16)}
+.node.subject .n-main{color:var(--gold);font-size:38px}
+.edge-lab{position:absolute;font-size:19px;font-weight:700;color:var(--gold);
+  background:var(--red-dark);padding:4px 12px;border-radius:12px;
+  border:1px solid rgba(var(--gold-rgb),.35);opacity:0;white-space:nowrap}
+.edge-lab.hit{opacity:1}
+
+/* ---------- 弹窗流 ---------- */
+.feed-wrap{position:absolute;left:0;top:820px;width:1080px;height:900px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 9%,#000 91%,transparent 100%)}
+.feed{position:absolute;left:54px;top:0;width:972px}
+.pop{width:972px;height:820px;padding:34px 40px;margin-bottom:52px;
+  background:linear-gradient(180deg,rgba(var(--cream-rgb),.11),rgba(var(--cream-rgb),.04));
+  border:2px solid rgba(var(--gold-rgb),.28);border-radius:26px;
+  box-shadow:0 20px 55px rgba(0,0,0,.28);display:flex;flex-direction:column}
+.pop.active{border-color:rgba(var(--gold-rgb),.78);
+  box-shadow:0 24px 65px rgba(0,0,0,.42),0 0 0 2px rgba(var(--gold-rgb),.12)}
+.pop-top{display:flex;align-items:center;justify-content:space-between}
+.pop-no{font-size:22px;font-weight:800;color:var(--red-dark);background:var(--gold);
+  border-radius:12px;padding:5px 16px}
+.pop-tag{font-size:22px;color:var(--gold);letter-spacing:2px}
+.pop-title{font-size:46px;font-weight:800;margin-top:22px;line-height:1.28;color:var(--cream)}
+.pop-line{font-size:27px;color:var(--cream);opacity:.86;margin-top:14px;line-height:1.5}
+.pop-line b{color:var(--gold);font-weight:800}
+.thinking{margin-top:24px;padding:20px 24px;border-radius:16px;
+  background:rgba(0,0,0,.24);border:1px solid rgba(var(--gold-rgb),.22);
+  min-height:170px}
+.th-head{font-size:21px;color:var(--gold);letter-spacing:2px;margin-bottom:12px}
+.th-body{font-size:28px;line-height:1.55;color:var(--cream);min-height:88px}
+.th-body .cur{display:inline-block;width:14px;height:30px;background:var(--gold);
+  vertical-align:-4px;margin-left:4px;animation:blink .8s steps(2,start) infinite}
+@keyframes blink{50%{opacity:0}}
+.hitbar{margin-top:22px;padding:18px 24px;border-radius:14px;
+  background:rgba(var(--hit-rgb),.20);border:2px solid rgba(var(--hit-rgb),.75);
+  font-size:31px;font-weight:800;color:var(--cream);opacity:0;transform:translateY(14px)}
+.hitbar .mark{color:var(--gold);margin-right:10px}
+.linknote{margin-top:16px;font-size:24px;color:var(--gold);opacity:0;line-height:1.45}
+.simtag{position:absolute;right:34px;bottom:26px;font-size:19px;color:var(--cream);
+  opacity:.55;border:1px solid rgba(var(--cream-rgb),.25);padding:3px 12px;border-radius:10px}
+
+/* ---------- 封面 ---------- */
+.cover{position:absolute;left:0;top:192px;width:1080px;height:1548px;z-index:30;
+  background:linear-gradient(180deg,var(--red) 0%,var(--red-dark) 100%);
+  display:flex;flex-direction:column;justify-content:center;padding:0 64px}
+.cv-tag{display:inline-block;align-self:flex-start;font-size:24px;letter-spacing:3px;
+  color:var(--gold);border:1px solid rgba(var(--gold-rgb),.55);border-radius:14px;
+  padding:8px 20px;margin-bottom:46px}
+.cv-lines{display:flex;flex-direction:column;align-items:flex-start}
+.cv-l{font-weight:900;line-height:1.22;letter-spacing:2px;white-space:nowrap}
+.cv-l.tone-white{color:var(--cream)}.cv-l.tone-gold{color:var(--gold)}
+.cv-l.tone-dim{color:var(--cream);opacity:.62}
+.cv-foot{margin-top:68px;font-size:24px;color:var(--cream);opacity:.72;line-height:1.7;white-space:pre-line}
+
+/* ---------- 底栏 ---------- */
+.footer{position:absolute;left:0;top:1720px;width:1080px;height:200px;
+  background:rgba(0,0,0,.30);border-top:1px solid rgba(var(--gold-rgb),.25);
+  padding:26px 54px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.ft{font-size:21px;color:var(--cream);opacity:.82;line-height:1.4}
+.ft b{color:var(--gold);font-weight:700}
+</style></head><body data-total="48.00"><div class="phone"><div class="grid"></div><div class="status"><span>20:26</span><span class="st-bars"><i></i><i></i><i></i><i></i></span><span class="st-bat"><b></b></span></div><div class="appbar"><div class="app-title">廉政线索智能推演</div><div class="app-sub">模拟演示 · 非真实办案系统</div><div class="prog" id="prog"></div></div><div class="graph"><div class="g-head"><span>资金与行为关联链路</span><span class="pill">模拟推演 · 非真实办案系统</span></div><div class="g-canvas"><svg class="g-svg" viewBox="0 0 972 560"><path id="lk-0" d="M288 96 C320 96, 322 96, 352 96"/><path id="lk-1" d="M652 96 C682 96, 686 96, 716 96"/><path id="lk-2" d="M460 162 C410 230, 250 230, 240 300"/><path id="lk-3" d="M540 162 C600 230, 730 230, 732 300"/><path id="lk-4" d="M460 367 C680 367, 834 240, 834 162"/><path id="lk-5" d="M732 300 C780 240, 834 230, 834 162"/><path id="lk-6" d="M706 450 C860 450, 900 300, 900 162"/></svg><div class="edge-lab" id="el-0" style="left:240px;top:170px">¥50万 · 模拟</div><div class="edge-lab" id="el-1" style="left:626px;top:170px">比对确认</div><div class="node" id="nd-payer" style="left:20px;top:30px;width:268px;height:132px"><div class="n-tag">转出方</div><div class="n-main">王某某</div><div class="n-sub">某私营企业主</div></div><div class="node" id="nd-account" style="left:352px;top:30px;width:300px;height:132px"><div class="n-tag">脱敏账户（演示）</div><div class="n-main">6222 **** 8821</div><div class="n-sub">资金中转 · 模拟数据</div></div><div class="node subject" id="nd-subject" style="left:716px;top:30px;width:236px;height:132px"><div class="n-tag">比对主体</div><div class="n-main">孙**</div><div class="n-sub">某国家级机关原副主任委员</div></div><div class="node" id="nd-venue" style="left:20px;top:300px;width:440px;height:134px"><div class="n-tag">资金去向 ①</div><div class="n-main">接待场所</div><div class="n-sub">豪华装修 · 高档家具 · 不对外经营</div></div><div class="node" id="nd-banquet" style="left:512px;top:300px;width:440px;height:134px"><div class="n-tag">资金去向 ②</div><div class="n-main">公司内部餐厅</div><div class="n-sub">宴请 · 高档酒水</div></div><div class="node" id="nd-gift" style="left:266px;top:450px;width:440px;height:100px"><div class="n-tag">长期收受</div><div class="n-main">高档香烟等礼品</div><div class="n-sub">2019年至案发</div></div></div></div><div class="feed-wrap"><div class="feed" id="feed"><div class="pop" id="pop-0" data-i="0"><div class="pop-top"><span class="pop-no">01</span><span class="pop-tag">转账线索 · 调取</span></div><div class="pop-title">王某某向脱敏账户转出一笔礼金</div><div class="pop-line"><b>转出方</b>：王某某（某私营企业主）</div><div class="pop-line"><b>收款账户</b>：6222 **** **** 8821（脱敏）</div><div class="pop-line"><b>演示金额</b>：¥ 50万 · <b>模拟数据，非通报原文</b></div><div class="thinking"><div class="th-head">▸ 深度思考 · 逐项比对</div><div class="th-body"><span id="th-0"></span><span class="cur"></span></div></div><div class="hitbar" id="hb-0"><span class="mark">●</span>命中：一笔礼金经脱敏账户流转</div><div class="linknote" id="ln-0">↳ 与「违规收受礼金」对应 · 待确认账户实际控制人</div><div class="simtag">模拟数据</div></div><div class="pop" id="pop-1" data-i="1"><div class="pop-top"><span class="pop-no">02</span><span class="pop-tag">账户比对 · 确认</span></div><div class="pop-title">6222账户与孙**任职期间重合</div><div class="pop-line"><b>关联比对</b>：账户实际使用人 → 孙**</div><div class="pop-line"><b>时间校验</b>：2023—2025 地方任职期间</div><div class="pop-line"><b>结论</b>：礼金收受与职务行为存在时间重叠</div><div class="thinking"><div class="th-head">▸ 深度思考 · 逐项比对</div><div class="th-body"><span id="th-1"></span><span class="cur"></span></div></div><div class="hitbar" id="hb-1"><span class="mark">●</span>确认：账户线索指向同一主体 孙**</div><div class="linknote" id="ln-1">↳ 顺账户资金去向继续穿透，不止一笔</div><div class="simtag">模拟推演</div></div><div class="pop" id="pop-2" data-i="2"><div class="pop-top"><span class="pop-no">03</span><span class="pop-tag">资金穿透 · 去向①</span></div><div class="pop-title">账户资金流向专门设立的接待场所</div><div class="pop-line"><b>要求设立</b>：由私营企业出资改造接待场所</div><div class="pop-line"><b>装修配置</b>：豪华装修、配备高档家具</div><div class="pop-line"><b>功能</b>：餐饮、住宿、娱乐一体，不对外经营</div><div class="thinking"><div class="th-head">▸ 深度思考 · 逐项比对</div><div class="th-body"><span id="th-2"></span><span class="cur"></span></div></div><div class="hitbar" id="hb-2"><span class="mark">●</span>命中：违规出入私人会所并接受宴请</div><div class="linknote" id="ln-2">↳ 与「要求私营企业设立接待场所」逐条对应</div><div class="simtag">模拟推演</div></div><div class="pop" id="pop-3" data-i="3"><div class="pop-top"><span class="pop-no">04</span><span class="pop-tag">线索叠加 · 去向②</span></div><div class="pop-title">另一企业主安排公司内部餐厅宴请</div><div class="pop-line"><b>安排方</b>：李某某（某私营企业主）</div><div class="pop-line"><b>地点</b>：企业内部餐厅，非公开经营场所</div><div class="pop-line"><b>细节</b>：多次接受宴请并饮用高档酒水</div><div class="thinking"><div class="th-head">▸ 深度思考 · 逐项比对</div><div class="th-body"><span id="th-3"></span><span class="cur"></span></div></div><div class="hitbar" id="hb-3"><span class="mark">●</span>命中：违规接受可能影响公正执行公务的宴请</div><div class="linknote" id="ln-3">↳ 与私人会所宴请形成同类行为链条</div><div class="simtag">模拟推演</div></div><div class="pop" id="pop-4" data-i="4"><div class="pop-top"><span class="pop-no">05</span><span class="pop-tag">长线比对 · 礼品</span></div><div class="pop-title">2019年至案发多次收受高档礼品</div><div class="pop-line"><b>时间跨度</b>：2019年至案发，持续多年</div><div class="pop-line"><b>礼品</b>：高档香烟等</div><div class="pop-line"><b>来源</b>：私营企业主所送</div><div class="thinking"><div class="th-head">▸ 深度思考 · 逐项比对</div><div class="th-body"><span id="th-4"></span><span class="cur"></span></div></div><div class="hitbar" id="hb-4"><span class="mark">●</span>命中：违规收受礼品礼金</div><div class="linknote" id="ln-4">↳ 跨度最长的一条，最早可追至2019年</div><div class="simtag">模拟推演</div></div><div class="pop" id="pop-5" data-i="5"><div class="pop-top"><span class="pop-no">06</span><span class="pop-tag">线索串联 · 关联图谱</span></div><div class="pop-title">四条线索，全部回到同一个人</div><div class="pop-line">王某某礼金 → 6222脱敏账户 → <b>孙**</b></div><div class="pop-line">接待场所 + 内部餐厅宴请 + 高档礼品 → <b>孙**</b></div><div class="pop-line">时间轴：2019 → 2023 → 2025 → 案发</div><div class="thinking"><div class="th-head">▸ 深度思考 · 逐项比对</div><div class="th-body"><span id="th-5"></span><span class="cur"></span></div></div><div class="hitbar" id="hb-5"><span class="mark">●</span>关联成立：四条线索指向同一脱敏主体</div><div class="linknote" id="ln-5">↳ 以上为前端模拟推演，结论以官方通报为准</div><div class="simtag">模拟推演</div></div><div class="pop" id="pop-6" data-i="6"><div class="pop-top"><span class="pop-no">07</span><span class="pop-tag">官方通报 · 处理结果</span></div><div class="pop-title">通报：还存在其他严重违纪违法问题</div><div class="pop-line"><b>处分</b>：开除党籍、开除公职</div><div class="pop-line"><b>移送</b>：涉嫌犯罪问题移送检察机关依法审查起诉</div><div class="pop-line"><b>口径</b>：姓名、职务、地域、企业均已脱敏</div><div class="thinking"><div class="th-head">▸ 深度思考 · 逐项比对</div><div class="th-body"><span id="th-6"></span><span class="cur"></span></div></div><div class="hitbar" id="hb-6"><span class="mark">●</span>通报结论：开除党籍、开除公职，移送检察机关</div><div class="linknote" id="ln-6">↳ 金额与账户为演示数据，不代表通报认定数额</div><div class="simtag">模拟演示</div></div></div></div><div class="cover" id="cover"><div class="cv-tag">真实通报 · 模拟推演</div><div class="cv-lines"><div class="cv-l tone-white" style="font-size:128px;margin-top:0px">一张通报</div><div class="cv-l tone-dim" style="font-size:56px;margin-top:12px">四条事实</div><div class="cv-l tone-gold" style="font-size:132px;margin-top:10px">逐笔比对确认</div><div class="cv-l tone-white" style="font-size:54px;margin-top:26px">王某某 → 6222脱敏账户 → 穿透关联</div><div class="cv-l tone-dim" style="font-size:42px;margin-top:14px">礼金 · 私人会所 · 内部餐厅宴请 · 高档礼品</div></div><div class="cv-foot">金额与账户均为脱敏演示数据 · 仅演示比对逻辑
+真实案例来源：官方公开通报（已脱敏）</div></div><div class="footer"><div class="ft"><b>真实案例来源：</b>官方公开通报（已脱敏）</div><div class="ft"><b>画面为模拟演示 · 非真实办案画面</b>（金额与账户为脱敏演示数据）</div></div></div><script type="application/json" id="storyData">{"total": 48.0, "cover_hold": 3.0, "slot": 872, "move": 2.4, "steps": [{"start": 3.0, "end": 9.207, "thought": "检索转账流水…转出方与收款账户匹配…时间落在2023—2025任职期间，进入比对。", "hit_at": 5.6, "link_at": 6.4, "nodes": ["payer", "account"], "links": [0], "labs": [0]}, {"start": 9.207, "end": 15.414, "thought": "逐项比对任职履历与账户活跃区间…2023至2025高度重合…主体关联确认。", "hit_at": 11.807, "link_at": 12.607, "nodes": ["subject"], "links": [1], "labs": [1]}, {"start": 15.414, "end": 21.621, "thought": "穿透下游装修与家具采购…场所不对外经营、专供接待…符合私人会所特征。", "hit_at": 18.014, "link_at": 18.814, "nodes": ["venue"], "links": [2], "labs": []}, {"start": 21.621, "end": 27.828, "thought": "交叉比对请托方与宴请记录…宴请由私营企业主安排…可能影响公正执行公务。", "hit_at": 24.221, "link_at": 25.021, "nodes": ["banquet"], "links": [3], "labs": []}, {"start": 27.828, "end": 34.034, "thought": "回溯2019年以来礼品登记与证人陈述…高档香烟等多次收受…与前三条同源。", "hit_at": 30.428, "link_at": 31.228, "nodes": ["gift"], "links": [6], "labs": []}, {"start": 34.034, "end": 41.793, "thought": "汇总四条独立线索…主体、时间、行为相互印证…形成完整关联链，提交综合研判。", "hit_at": 36.834, "link_at": 37.834, "nodes": ["payer", "account", "subject", "venue", "banquet", "gift"], "links": [4, 5, 6], "labs": []}, {"start": 41.793, "end": 48.0, "thought": "对照官方公开通报核验…处分与移送表述一致…推演结束，以通报原文为准。", "hit_at": 44.193, "link_at": 45.093, "nodes": ["subject"], "links": [], "labs": []}], "link_paths": ["M288 96 C320 96, 322 96, 352 96", "M652 96 C682 96, 686 96, 716 96", "M460 162 C410 230, 250 230, 240 300", "M540 162 C600 230, 730 230, 732 300", "M460 367 C680 367, 834 240, 834 162", "M732 300 C780 240, 834 230, 834 162", "M706 450 C860 450, 900 300, 900 162"]}</script><script>
+(function(){
+  var D = JSON.parse(document.getElementById('storyData').textContent);
+  var T = D.total, H = D.cover_hold, ST = D.steps, N = ST.length;
+  var manual = false, rafId = 0, t0 = performance.now();
+
+  function clamp(v,a,b){return v<a?a:(v>b?b:v)}
+  function ease(x){x=clamp(x,0,1);return x*x*(3-2*x)}
+  function $(id){return document.getElementById(id)}
+
+  function seek(t){
+    t = clamp(t, 0, T);
+    // progress bar
+    $('prog').style.width = (100*t/T).toFixed(3)+'%';
+    // cover fade out in the last 0.8s of cover_hold
+    var cov = $('cover');
+    cov.style.opacity = (t < H-0.8 ? 1 : clamp((H-t)/0.8,0,1)).toFixed(3);
+    cov.style.display = t >= H ? 'none' : 'flex';
+
+    // determine active step & slow stepped popup scroll
+    var idx = -1;
+    for(var i=0;i<N;i++){ if(t >= ST[i].start){ idx=i; } }
+    var scroll = 0;
+    if(idx >= 0){
+      var s = ST[idx];
+      var prev = idx===0 ? 0 : idx*D.slot;
+      var cur  = idx*D.slot;
+      var p = ease((t - s.start)/D.move);
+      scroll = prev + (cur-prev)*p;
+    } else {
+      scroll = 0;
+    }
+    $('feed').style.transform = 'translate3d(0,'+(-scroll).toFixed(2)+'px,0)';
+
+    // per-step thought typewriter, hit, link, popup active
+    for(var j=0;j<N;j++){
+      var st = ST[j], pop = $('pop-'+j);
+      var active = (j===idx);
+      pop.className = active ? 'pop active' : 'pop';
+      var th = $('th-'+j);
+      var n = st.thought.length;
+      var frac = clamp((t - (st.start+0.45))/2.1, 0, 1);
+      th.textContent = st.thought.slice(0, Math.floor(n*frac));
+      $('hb-'+j).style.opacity = t >= st.hit_at ? '1' : '0';
+      $('hb-'+j).style.transform = t >= st.hit_at ? 'translateY(0)' : 'translateY(14px)';
+      $('ln-'+j).style.opacity = t >= st.link_at ? '1' : '0';
+    }
+
+    // graph nodes & links: cumulative state from all steps whose start <= t
+    var nodeOn = {}, linkOn = {}, labOn = {};
+    for(var k=0;k<=idx;k++){
+      var sk = ST[k];
+      var p2 = ease((t - sk.start)/1.5);
+      for(var a=0;a<sk.nodes.length;a++) nodeOn[sk.nodes[a]] = Math.max(nodeOn[sk.nodes[a]]||0, p2);
+      for(var b=0;b<sk.links.length;b++){
+        var li = sk.links[b];
+        var lp = ease((t - sk.start - b*0.45)/1.5);
+        linkOn[li] = Math.max(linkOn[li]||0, lp);
+      }
+      for(var c=0;c<sk.labs.length;c++){
+        var lp2 = ease((t - sk.start - 0.9)/0.7);
+        labOn[sk.labs[c]] = Math.max(labOn[sk.labs[c]]||0, lp2);
+      }
+    }
+    var keys = Object.keys(nodeOn);
+    for(var u=0;u<keys.length;u++){
+      var el = $('nd-'+keys[u]);
+      if(!el) continue;
+      var v = nodeOn[keys[u]];
+      el.style.opacity = (0.32 + 0.68*v).toFixed(3);
+      el.style.transform = 'scale('+(0.96+0.04*v).toFixed(3)+')';
+      if(v>0.6) el.classList.add('hit'); else el.classList.remove('hit');
+    }
+    var lk = Object.keys(linkOn);
+    for(var q=0;q<lk.length;q++){
+      var pe = $('lk-'+lk[q]);
+      if(pe) pe.style.strokeDashoffset = (1000*(1-linkOn[lk[q]])).toFixed(1);
+    }
+    var lb = Object.keys(labOn);
+    for(var r=0;r<lb.length;r++){
+      var le = $('el-'+lb[r]);
+      if(le) le.style.opacity = labOn[lb[r]].toFixed(3);
+    }
+  }
+
+  window.__wbSeek = function(t){ manual=true; if(rafId) cancelAnimationFrame(rafId); seek(t); };
+  function loop(now){
+    if(manual) return;
+    seek((now-t0)/1000);
+    if((now-t0)/1000 < T) rafId = requestAnimationFrame(loop);
+  }
+  seek(0);
+  rafId = requestAnimationFrame(loop);
+})();
+</script></body></html>
