@@ -247,8 +247,13 @@ def main():
         time.sleep(1.5)
 
         # Freeze every animation so we can seek deterministically.
+        # Pages with a JS-driven story expose window.__wbSeek(t); call it first
+        # so the script can recompute the whole scene state for that exact time.
         evaluate(cdp, """
           window.__wbFreeze = function(t) {
+            if (typeof window.__wbSeek === 'function') {
+              try { window.__wbSeek(t); } catch (e) {}
+            }
             document.getAnimations().forEach(function(a) {
               try { a.pause(); a.currentTime = t * 1000; } catch (e) {}
             });
