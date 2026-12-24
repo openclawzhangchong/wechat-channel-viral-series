@@ -6,7 +6,7 @@
 
 ## 当前进度
 
-**已生产 11 期**（详细链接见 [`examples/INDEX.md`](examples/INDEX.md)）：
+**已生产 12 期**（详细链接见 [`examples/INDEX.md`](examples/INDEX.md)）：
 
 | 阶段 | 期数 | 形态 |
 | --- | --- | --- |
@@ -16,20 +16,22 @@
 | 清单化 | 07–08 | 模板 C · 8 页 / 7 页巡察解读，五行封面 |
 | 案例复用 | 09–10 | 09 模板 B 发票案例；10 模板 D 同一案例改「查账追踪」叙事解疲劳 |
 | 后台运镜 | 11 | 模板 E · 全电脑端后台 + 一镜到底推拉横移；首支正式藏蓝（navy）期 |
+| 深度思考 | 12 | 模板 F · 手机竖屏慢速滚动弹窗，模拟 AI 逐条检索→比对→命中并串成线索链；48s |
 
 第 10 期另有 **藏蓝（navy）配色试产版**：[成片](examples/ep10-藏蓝版-成片.mp4) · [封面](examples/ep10-藏蓝版-封面.png)；第 11 期另有 **模板 C 清单版**：[成片](examples/ep11-成片.mp4) · [封面](examples/ep11-封面.png)。
 
-## 五套模板
+## 六套模板
 
 - **A 三段证据屏**：`render_episode.py`，三张后台预警页 + 可选综合研判弹窗。
 - **B 三屏叙事**：`render_three_scene.py`，预警弹窗 → 自动点查询 → 后台预警 → 高危建议立案；支持真实案例双标注。
 - **C 清单解读**：`render_eight_scene.py`，任意页数、每页一种可视化，适合政策/巡察要点。
 - **D 查账追踪**：`render_trace_scene.py`，贯穿全程的 5 步进度条（扫描→比对→溯源→穿透→研判）+ 5 种侦查可视化，适合把同一真实案例换叙事形态重做。
+- **F 深度思考滚动**：`render_reasoning_scene.py`，手机竖屏模拟大模型 chain-of-thought，慢速滚动逐条「检索→比对→命中→关联」，最后用图谱把线索串回同一主体；纯前端 CSS 动画，默认 48s（≤50s），适合脱敏官方通报。
 - **E 后台运镜（一镜到底巡屏）**：`render_console_scene.py`，整期是一张电脑端后台大画布 + 固定客户端外壳，镜头用一条 30 秒 CSS 轨道连续推拉/横移到 7 个模块、左侧导航同步高亮，适合「全后台截图 + 运镜」需求。配置样例与踩坑速查见 `skill/SKILL.md` 的「Template E 复现速查」。
 
-**配色轮换**：模板 C / D / E 支持 `--theme crimson|navy|jade|violet|slate`（见 `skill/SKILL.md` 的 Color theme rotation）。换色只改外框主色，白底后台卡片、五行封面、双标注、片尾徽章保持不变。同一主色不连续用两期。
+**配色轮换**：模板 C / D / E / F 支持 `--theme crimson|navy|jade|violet|slate`（见 `skill/SKILL.md` 的 Color theme rotation）。换色只改外框主色，白底后台卡片、五行封面、双标注、片尾徽章保持不变。同一主色不连续用两期。
 
-**锁定时长与配音**：所有成片固定 30.0 秒；内置配音 28.08 秒按原速播放（不做变速），尾部补静音。
+**锁定时长与配音**：模板 A–E 成片固定 30.0 秒；模板 F 为 48.0 秒（用户要求不超过 50 秒）。内置配音 28.08 秒一律按原速播放（不做变速），不足部分补静音。
 
 ## 安装
 
@@ -67,6 +69,9 @@ python skill/scripts/render_trace_scene.py --config skill/assets/episode-10-trac
 # 模板 E，后台运镜（藏蓝主题）
 python skill/scripts/render_console_scene.py --config skill/assets/episode-11-console-camera.json --output out.html --theme navy
 
+# 模板 F，手机竖屏深度思考滚动（藏蓝主题）
+python skill/scripts/render_reasoning_scene.py --config skill/assets/episode-12-reasoning-scroll.json --output out.html --theme navy
+
 # HTML → MP4（默认原速配音，30 秒）
 python skill/scripts/render_video.py --html out.html --output out.mp4
 ```
@@ -81,7 +86,7 @@ python skill/scripts/render_video.py --html out.html --output out.mp4
 python skill/scripts/archive_episode.py \
   --output-dir "C:/Users/Administrator/WorkBuddy/2026-12-19-08-04-15/output" \
   --repo-dir "C:/path/to/wechat-channel-viral-series" \
-  --episode 11 --title "标题" --template E --theme navy
+  --episode 12 --title "标题" --template F --theme navy
 ```
 
 脚本只准备文件，**不会自动 git commit/push**——确认无误后由使用者手动提交推送。其他电脑 `git pull` 即可看到最新期数和素材。
@@ -97,10 +102,10 @@ python skill/scripts/archive_episode.py \
 │   ├── epNN-成片.mp4 / 封面.png / 录制页.html / 配置.json / 发布文案.md
 │   └── frames/                    示例帧
 └── skill/                         可安装的 WorkBuddy 技能
-    ├── SKILL.md                   技能定义、五模板、配色轮换、模板E复现速查、真实案例规则
+    ├── SKILL.md                   技能定义、六模板、配色轮换、模板E/F复现速查、真实案例规则
     ├── assets/                    模板、配音、各期配置样例（含 episode-11-console-camera.json）
     ├── references/                账号数据、候选池、真实案例库、八小时外红线库
-    └── scripts/                   五个渲染器 + 视频渲染器 + 主题库 + 归档脚本
+    └── scripts/                   六个渲染器 + 视频渲染器 + 主题库 + 归档脚本
 ```
 
 ## 合规声明
