@@ -1,0 +1,46 @@
+{
+  "episode": 20,
+  "series": "廉政科普 · 一词一条",
+  "mode": "quote_only",
+  "page_title": "廉政科普 · 三资第3讲｜资源",
+  "total": 30.0,
+  "hook": {
+    "badge": "三资 · 第3讲",
+    "lines": [
+      {"text": "村里的「资源」", "size": 112, "tone": "white"},
+      {"text": "是什么？", "size": 142, "tone": "cyan"}
+    ],
+    "sub": "土地、山林、鱼塘、滩涂……",
+    "foot": "廉政科普 · 据公开政策表述整理",
+    "out": 4.5,
+    "quote_in": 4.8
+  },
+  "source_line": "集体资源：",
+  "source_size": 96,
+  "lines": [
+    {"text": "承包要公开透明", "size": 104, "tone": "gold", "delay": 0},
+    {"text": "合同要规范", "size": 112, "tone": "gold-hit-outline", "delay": 2.5},
+    {"text": "租金要入集体账", "size": 104, "tone": "gold-hit-outline", "delay": 5.0},
+    {"text": "流转不能暗箱操作", "size": 100, "tone": "hit-outline", "delay": 7.5}
+  ],
+  "source_date": "常见猫腻",
+  "source_title": "违规流转 · 合同造假 · 承包费不入账",
+  "source_delay": 10.5,
+  "source_foot": "廉政科普 · 据公开政策表述整理",
+  "quote_out": 21.5,
+  "final_in": 21.8,
+  "share": {
+    "badge": "廉政科普 · 一词一条",
+    "headline": "收藏对照",
+    "lines": ["欢迎分享给身边", "做纪检、搞合规的同志"],
+    "foot": "廉政科普 · 据公开政策表述整理"
+  },
+  "post": {
+    "title": "村里的「资源」是什么？土地山林鱼塘，承包流转有讲究。收藏对照。",
+    "alt_titles": [
+      "鱼塘承包费进了谁的账？农村三资第3讲讲清楚。",
+      "农村三资第3讲：资源怎么管，哪些做法不合规。"
+    ],
+    "hashtags": ["#AI反腐利器", "#农村三资", "#集体资源", "#基层监督", "#廉政科普"]
+  }
+}

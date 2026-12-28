@@ -1,0 +1,46 @@
+{
+  "episode": 21,
+  "series": "廉政科普 · 一词一条",
+  "mode": "quote_only",
+  "page_title": "廉政科普 · 民生篇｜校园餐",
+  "total": 30.0,
+  "hook": {
+    "badge": "民生领域",
+    "lines": [
+      {"text": "“校园餐”的钱", "size": 116, "tone": "white"},
+      {"text": "都花在哪？", "size": 132, "tone": "cyan"}
+    ],
+    "sub": "孩子的饭钱，一分一厘都该清楚",
+    "foot": "廉政科普 · 据公开政策表述整理",
+    "out": 4.5,
+    "quote_in": 4.8
+  },
+  "source_line": "一顿校园餐：",
+  "source_size": 96,
+  "lines": [
+    {"text": "食材采购", "size": 116, "tone": "gold", "delay": 0},
+    {"text": "餐费收支", "size": 116, "tone": "gold-hit-outline", "delay": 2.5},
+    {"text": "招标供应", "size": 116, "tone": "gold-hit-outline", "delay": 5.0},
+    {"text": "每环都不能糊弄", "size": 100, "tone": "hit-outline", "delay": 7.5}
+  ],
+  "source_date": "常见猫腻",
+  "source_title": "虚报餐费 · 高价采购 · 插手招标采购",
+  "source_delay": 10.5,
+  "source_foot": "廉政科普 · 据公开政策表述整理",
+  "quote_out": 21.5,
+  "final_in": 21.8,
+  "share": {
+    "badge": "廉政科普 · 一词一条",
+    "headline": "收藏对照",
+    "lines": ["欢迎分享给身边", "做纪检、搞合规的同志"],
+    "foot": "廉政科普 · 据公开政策表述整理"
+  },
+  "post": {
+    "title": "“校园餐”的钱都花在哪？食材、餐费、招标，一图讲清楚。收藏对照。",
+    "alt_titles": [
+      "孩子的餐费，哪些环节最容易出问题？收藏对照。",
+      "民生领域科普：校园餐怎么管，家长也能看懂。"
+    ],
+    "hashtags": ["#AI反腐利器", "#校园餐", "#民生领域", "#基层监督", "#廉政科普"]
+  }
+}

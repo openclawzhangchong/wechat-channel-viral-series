@@ -1,0 +1,46 @@
+{
+  "episode": 18,
+  "series": "廉政科普 · 一词一条",
+  "mode": "quote_only",
+  "page_title": "廉政科普 · 三资第1讲｜资金",
+  "total": 30.0,
+  "hook": {
+    "badge": "三资 · 第1讲",
+    "lines": [
+      {"text": "村里的「资金」", "size": 112, "tone": "white"},
+      {"text": "是什么？", "size": 142, "tone": "cyan"}
+    ],
+    "sub": "征地补偿、集体租金、上级补贴……",
+    "foot": "廉政科普 · 据公开政策表述整理",
+    "out": 4.5,
+    "quote_in": 4.8
+  },
+  "source_line": "集体资金：",
+  "source_size": 96,
+  "lines": [
+    {"text": "要进集体账户", "size": 106, "tone": "gold", "delay": 0},
+    {"text": "不能坐收坐支", "size": 106, "tone": "gold-hit-outline", "delay": 2.5},
+    {"text": "不能白条抵库", "size": 106, "tone": "gold-hit-outline", "delay": 5.0},
+    {"text": "不能转进个人卡", "size": 106, "tone": "hit-outline", "delay": 7.5}
+  ],
+  "source_date": "常见猫腻",
+  "source_title": "租金不入账 · 补偿款截留 · 私设“小金库”",
+  "source_delay": 10.5,
+  "source_foot": "廉政科普 · 据公开政策表述整理",
+  "quote_out": 21.5,
+  "final_in": 21.8,
+  "share": {
+    "badge": "廉政科普 · 一词一条",
+    "headline": "收藏对照",
+    "lines": ["欢迎分享给身边", "做纪检、搞合规的同志"],
+    "foot": "廉政科普 · 据公开政策表述整理"
+  },
+  "post": {
+    "title": "村里的「资金」是什么？这4条红线，村里人都该知道。收藏对照。",
+    "alt_titles": [
+      "集体资金能不能进个人卡？一句话讲清楚。",
+      "农村三资第1讲：资金怎么管，哪些做法不合规。"
+    ],
+    "hashtags": ["#AI反腐利器", "#农村三资", "#集体资金", "#基层监督", "#廉政科普"]
+  }
+}

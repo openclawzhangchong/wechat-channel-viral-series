@@ -1,0 +1,46 @@
+{
+  "episode": 19,
+  "series": "廉政科普 · 一词一条",
+  "mode": "quote_only",
+  "page_title": "廉政科普 · 三资第2讲｜资产",
+  "total": 30.0,
+  "hook": {
+    "badge": "三资 · 第2讲",
+    "lines": [
+      {"text": "村里的「资产」", "size": 112, "tone": "white"},
+      {"text": "是什么？", "size": 142, "tone": "cyan"}
+    ],
+    "sub": "房屋、厂房、农机、设备……",
+    "foot": "廉政科普 · 据公开政策表述整理",
+    "out": 4.5,
+    "quote_in": 4.8
+  },
+  "source_line": "集体资产：",
+  "source_size": 96,
+  "lines": [
+    {"text": "要登记在集体名下", "size": 102, "tone": "gold", "delay": 0},
+    {"text": "发包要公开", "size": 108, "tone": "gold-hit-outline", "delay": 2.5},
+    {"text": "处置要走程序", "size": 108, "tone": "gold-hit-outline", "delay": 5.0},
+    {"text": "不能低价私相授受", "size": 102, "tone": "hit-outline", "delay": 7.5}
+  ],
+  "source_date": "常见猫腻",
+  "source_title": "低价发包 · 账外处置 · 集体资产私用",
+  "source_delay": 10.5,
+  "source_foot": "廉政科普 · 据公开政策表述整理",
+  "quote_out": 21.5,
+  "final_in": 21.8,
+  "share": {
+    "badge": "廉政科普 · 一词一条",
+    "headline": "收藏对照",
+    "lines": ["欢迎分享给身边", "做纪检、搞合规的同志"],
+    "foot": "廉政科普 · 据公开政策表述整理"
+  },
+  "post": {
+    "title": "村里的「资产」是什么？房屋厂房农机设备，都不能这么处置。收藏对照。",
+    "alt_titles": [
+      "集体资产能不能低价发包？这4条讲清楚。",
+      "农村三资第2讲：资产怎么管，哪些做法不合规。"
+    ],
+    "hashtags": ["#AI反腐利器", "#农村三资", "#集体资产", "#基层监督", "#廉政科普"]
+  }
+}

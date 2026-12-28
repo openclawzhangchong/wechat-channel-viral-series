@@ -1,0 +1,46 @@
+{
+  "episode": 17,
+  "series": "廉政科普 · 一词一条",
+  "mode": "quote_only",
+  "page_title": "廉政科普 · 三资总起｜三资是哪三资",
+  "total": 30.0,
+  "hook": {
+    "badge": "农村集体",
+    "lines": [
+      {"text": "“三资”到底是", "size": 112, "tone": "white"},
+      {"text": "哪三资？", "size": 138, "tone": "cyan"}
+    ],
+    "sub": "村里人人都听过，未必说得清",
+    "foot": "廉政科普 · 据公开政策表述整理",
+    "out": 4.5,
+    "quote_in": 4.8
+  },
+  "source_line": "一句话说清：",
+  "source_size": 92,
+  "lines": [
+    {"text": "资金 ＝ 村里的钱", "size": 98, "tone": "gold", "delay": 0},
+    {"text": "资产 ＝ 村里的物", "size": 98, "tone": "gold-hit-outline", "delay": 2.5},
+    {"text": "资源 ＝ 村里的地", "size": 98, "tone": "cyan", "delay": 5.0},
+    {"text": "都归集体，不归个人", "size": 92, "tone": "hit-outline", "delay": 7.5}
+  ],
+  "source_date": "记牢这三个词",
+  "source_title": "资金、资产、资源，都是群众身边的监督重点",
+  "source_delay": 10.5,
+  "source_foot": "廉政科普 · 据公开政策表述整理",
+  "quote_out": 21.5,
+  "final_in": 21.8,
+  "share": {
+    "badge": "廉政科普 · 一词一条",
+    "headline": "收藏对照",
+    "lines": ["欢迎分享给身边", "做纪检、搞合规的同志"],
+    "foot": "廉政科普 · 据公开政策表述整理"
+  },
+  "post": {
+    "title": "农村集体“三资”，到底是哪三资？一句话讲清楚，收藏对照。",
+    "alt_titles": [
+      "村里的钱、村里的物、村里的地，合起来叫什么？收藏对照。",
+      "一文看懂农村集体“三资”：资金、资产、资源。"
+    ],
+    "hashtags": ["#AI反腐利器", "#农村三资", "#基层监督", "#廉政科普", "#收藏对照"]
+  }
+}
