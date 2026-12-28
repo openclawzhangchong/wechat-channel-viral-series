@@ -3,7 +3,7 @@
 """Template H (政策金句逐行出字款): config JSON -> standalone 9:16 HTML.
 
 默认 mode=quote_only（合规发布版）：首帧即「权威来源 + 第一行大字」可直接作封面；
-随后正文一行一行蹦出，补出处落款，满屏停留便于截图收藏，片尾为公益落款。
+随后正文一行一行蹦出，补出处落款，满屏停留便于截图收藏，最后一屏为「收藏＋温和分享引导」。
 **不放产品后台、不放首帧品牌角标、片尾不放品牌名**，避免权威政策与商业推广同框。
 旧 mode=with_backend 仅供非官方原文的纯功能演示，不得与政策/机关题材同框。
 全部为纯 CSS 动画，供 render_video.py 冻结逐帧截图。
@@ -132,6 +132,17 @@ body{position:relative}
 .final .line{font-size:52px;font-weight:700;color:var(--cyan);margin-top:34px}
 .final .cta{font-size:38px;font-weight:400;color:var(--cream);opacity:.86;margin-top:26px}
 .final .note{position:absolute;bottom:96px;font-size:25px;color:var(--gold);opacity:.8}
+.share-badge{font-size:48px;font-weight:700;color:var(--gold);letter-spacing:4px;
+  padding:12px 34px;border:3px solid var(--gold);border-radius:8px;opacity:0;
+  animation:popIn .4s ease-out both}
+.share-head{font-size:104px;font-weight:900;color:var(--gold);margin-top:60px;
+  -webkit-text-stroke:3px var(--quote-stroke);text-shadow:0 9px 0 rgba(0,0,0,.4);
+  opacity:0;animation:popIn .42s cubic-bezier(.18,.9,.32,1.3) .35s both}
+.share-line{font-size:58px;font-weight:700;color:var(--cream);margin-top:24px;
+  line-height:1.4;opacity:0;animation:popIn .42s ease-out both}
+.share-rule{width:160px;height:4px;background:var(--gold);margin:54px auto 0;opacity:0;
+  animation:popIn .4s ease-out 1.35s both}
+.share-note{position:absolute;bottom:96px;font-size:25px;color:var(--gold);opacity:.8}
 """
 
 
@@ -191,13 +202,13 @@ def build_html(cfg, theme):
     mode = cfg.get("mode", "quote_only")
     quote_only = mode == "quote_only"
     total = float(cfg.get("total", 30.0))
-    q_out = float(cfg.get("quote_out", 26.5 if quote_only else 14.55))
+    q_out = float(cfg.get("quote_out", 21.5 if quote_only else 14.55))
     q_gone = q_out + 0.30
     b_in = float(cfg.get("backend_in", 14.4))
     b_full = b_in + 0.45
     b_out = float(cfg.get("backend_out", 25.3))
     b_gone = b_out + 0.50
-    f_in = float(cfg.get("final_in", 26.8 if quote_only else 25.6))
+    f_in = float(cfg.get("final_in", 21.8 if quote_only else 25.6))
 
     # 单条百分比关键帧控制场景显隐；绝不在同一元素叠两条带 both 的动画
     life = "\n".join([
@@ -271,6 +282,44 @@ def build_html(cfg, theme):
     fin_line = html.escape(fin.get("line", ""))
     fin_cta = html.escape(fin.get("cta", ""))
     fin_note = html.escape(fin.get("note", cfg.get("source_foot", "官方公开原文摘录")))
+    share = cfg.get("share") if quote_only else None
+    if share:
+        s_lines = []
+        for i, text in enumerate(share.get("lines", [])):
+            s_lines.append(
+                '<div class="share-line" style="animation-delay:%.2fs">%s</div>'
+                % (0.75 + i * 0.35, html.escape(text))
+            )
+        s3 = (
+            '  <div id="s3" class="stage">\n'
+            '    <div class="final">\n'
+            '      <div class="share-badge">%s</div>\n'
+            '      <div class="share-head">%s</div>\n'
+            '      %s\n'
+            '      <div class="share-rule"></div>\n'
+            '      <div class="share-note">%s</div>\n'
+            '    </div>\n'
+            '  </div>'
+            % (
+                html.escape(share.get("badge", "政策原文 · 收藏对照")),
+                html.escape(share.get("headline", "收藏对照")),
+                "\n      ".join(s_lines),
+                html.escape(share.get("foot", cfg.get("source_foot", ""))),
+            )
+        )
+    else:
+        s3 = (
+            '  <div id="s3" class="stage">\n'
+            '    <div class="final">\n'
+            '      <div class="badge">%s</div>\n'
+            '      %s\n'
+            '      <div class="line">%s</div>\n'
+            '      <div class="cta">%s</div>\n'
+            '      <div class="note">%s</div>\n'
+            '    </div>\n'
+            '  </div>'
+            % (fin_badge, name_html, fin_line, fin_cta, fin_note)
+        )
     doc = """<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -297,15 +346,7 @@ def build_html(cfg, theme):
     <div class="src-tag">%s</div>
   </div>
 %s
-  <div id="s3" class="stage">
-    <div class="final">
-      <div class="badge">%s</div>
-      %s
-      <div class="line">%s</div>
-      <div class="cta">%s</div>
-      <div class="note">%s</div>
-    </div>
-  </div>
+%s
 </div>
 </body>
 </html>
@@ -321,11 +362,7 @@ def build_html(cfg, theme):
         src,
         html.escape(cfg.get("source_foot", "")),
         s2,
-        fin_badge,
-        name_html,
-        fin_line,
-        fin_cta,
-        fin_note,
+        s3,
     )
     return apply_theme(doc, theme)
 
@@ -345,8 +382,12 @@ def write_caption(cfg, html_path):
     parts.append("## 可直接粘贴正文\n%s\n%s\n" % (post.get("title", ""), tags))
     if cfg.get("source_title"):
         quote_only = cfg.get("mode", "quote_only") == "quote_only"
+        share = cfg.get("share") if quote_only else None
+        share_tip = ("- 末尾分享引导为泛化职业群体、非利诱非胁迫，勿改成点名特定个人或「火速转发」式措辞。\n"
+                     if share else "")
         note = ("## 合规备注\n- 大字逐字摘录自官方公开原文，画面已标注来源、日期与原文标题。\n"
                 "- 合规发布版：不放产品后台、不放品牌角标，避免权威政策与商业推广同框；产品演示请另发独立视频。\n"
+                + share_tip +
                 "- 不用于商业合作/互选/直播时政内容。\n") if quote_only else (
                 "## 合规备注\n- 末屏后台为功能示意，数据均为模拟，常驻「模拟演示 · 非真实案例」标注。\n"
                 "- 仅限非官方原文/非机关题材的功能演示，不得与政策原文同框。\n")

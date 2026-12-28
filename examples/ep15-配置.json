@@ -18,8 +18,14 @@
   "source_title": "《笔谈丨为民造福践初心》",
   "source_delay": 13.2,
   "source_foot": "来源：中央纪委国家监委网站 · 原文摘录",
-  "quote_out": 26.5,
-  "final_in": 26.8,
+  "quote_out": 21.5,
+  "final_in": 21.8,
+  "share": {
+    "badge": "政策原文 · 收藏对照",
+    "headline": "收藏对照",
+    "lines": ["欢迎分享给身边", "做纪检、搞合规的同志"],
+    "foot": "来源：中央纪委国家监委网站 · 原文摘录"
+  },
   "final": {
     "badge": "政策原文 · 收藏对照",
     "line": "让监督延伸到群众身边",
