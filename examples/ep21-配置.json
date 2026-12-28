@@ -1,46 +1,46 @@
 {
   "episode": 21,
-  "series": "廉政科普 · 一词一条",
+  "series": "AI监督系列 · 纪律红线",
   "mode": "quote_only",
-  "page_title": "廉政科普 · 民生篇｜校园餐",
+  "page_title": "纪律红线 · 民生篇｜校园餐",
   "total": 30.0,
   "hook": {
-    "badge": "民生领域",
+    "badge": "管食堂的注意",
     "lines": [
-      {"text": "“校园餐”的钱", "size": 116, "tone": "white"},
-      {"text": "都花在哪？", "size": 132, "tone": "cyan"}
+      {"text": "孩子的餐费", "size": 124, "tone": "white"},
+      {"text": "一分都别伸手", "size": 120, "tone": "hit-outline"}
     ],
-    "sub": "孩子的饭钱，一分一厘都该清楚",
-    "foot": "廉政科普 · 据公开政策表述整理",
+    "sub": "校园餐，碰的就是群众最痛的钱",
+    "foot": "警示教育 · 据公开纪律要求整理",
     "out": 4.5,
     "quote_in": 4.8
   },
-  "source_line": "一顿校园餐：",
+  "source_line": "这几条，别碰：",
   "source_size": 96,
   "lines": [
-    {"text": "食材采购", "size": 116, "tone": "gold", "delay": 0},
-    {"text": "餐费收支", "size": 116, "tone": "gold-hit-outline", "delay": 2.5},
-    {"text": "招标供应", "size": 116, "tone": "gold-hit-outline", "delay": 5.0},
-    {"text": "每环都不能糊弄", "size": 100, "tone": "hit-outline", "delay": 7.5}
+    {"text": "虚报冒领餐费", "size": 110, "tone": "gold-hit-outline", "delay": 0},
+    {"text": "采购吃回扣", "size": 116, "tone": "gold-hit-outline", "delay": 2.5},
+    {"text": "插手招标", "size": 120, "tone": "gold-hit-outline", "delay": 5.0},
+    {"text": "高价供货", "size": 120, "tone": "hit-outline", "delay": 7.5}
   ],
-  "source_date": "常见猫腻",
-  "source_title": "虚报餐费 · 高价采购 · 插手招标采购",
+  "source_date": "常见违纪情形",
+  "source_title": "餐费、采购、招标，笔笔可追溯",
   "source_delay": 10.5,
-  "source_foot": "廉政科普 · 据公开政策表述整理",
+  "source_foot": "警示教育 · 据公开纪律要求整理",
   "quote_out": 21.5,
   "final_in": 21.8,
   "share": {
-    "badge": "廉政科普 · 一词一条",
+    "badge": "纪律红线 · 警示教育",
     "headline": "收藏对照",
     "lines": ["欢迎分享给身边", "做纪检、搞合规的同志"],
-    "foot": "廉政科普 · 据公开政策表述整理"
+    "foot": "警示教育 · 据公开纪律要求整理"
   },
   "post": {
-    "title": "“校园餐”的钱都花在哪？食材、餐费、招标，一图讲清楚。收藏对照。",
+    "title": "管食堂的注意：孩子的餐费一分都别伸手，这几条红线笔笔可追溯。收藏对照。",
     "alt_titles": [
-      "孩子的餐费，哪些环节最容易出问题？收藏对照。",
-      "民生领域科普：校园餐怎么管，家长也能看懂。"
+      "虚报餐费、采购吃回扣、插手招标——校园餐碰不得。",
+      "校园餐这笔钱，谁经手谁留痕，别伸手。"
     ],
-    "hashtags": ["#AI反腐利器", "#校园餐", "#民生领域", "#基层监督", "#廉政科普"]
+    "hashtags": ["#AI反腐利器", "#校园餐", "#民生领域", "#廉政警示", "#收藏对照"]
   }
 }

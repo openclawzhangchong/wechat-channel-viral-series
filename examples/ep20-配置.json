@@ -1,46 +1,46 @@
 {
   "episode": 20,
-  "series": "廉政科普 · 一词一条",
+  "series": "AI监督系列 · 纪律红线",
   "mode": "quote_only",
-  "page_title": "廉政科普 · 三资第3讲｜资源",
+  "page_title": "纪律红线 · 三资第3讲｜集体资源",
   "total": 30.0,
   "hook": {
-    "badge": "三资 · 第3讲",
+    "badge": "经办人注意",
     "lines": [
-      {"text": "村里的「资源」", "size": 112, "tone": "white"},
-      {"text": "是什么？", "size": 142, "tone": "cyan"}
+      {"text": "集体土地、鱼塘", "size": 112, "tone": "white"},
+      {"text": "别暗箱流转", "size": 130, "tone": "hit-outline"}
     ],
-    "sub": "土地、山林、鱼塘、滩涂……",
-    "foot": "廉政科普 · 据公开政策表述整理",
+    "sub": "合同造假、承包费不入账，查起来一清二楚",
+    "foot": "警示教育 · 据公开纪律要求整理",
     "out": 4.5,
     "quote_in": 4.8
   },
-  "source_line": "集体资源：",
+  "source_line": "这几条，别碰：",
   "source_size": 96,
   "lines": [
-    {"text": "承包要公开透明", "size": 104, "tone": "gold", "delay": 0},
-    {"text": "合同要规范", "size": 112, "tone": "gold-hit-outline", "delay": 2.5},
-    {"text": "租金要入集体账", "size": 104, "tone": "gold-hit-outline", "delay": 5.0},
-    {"text": "流转不能暗箱操作", "size": 100, "tone": "hit-outline", "delay": 7.5}
+    {"text": "违规流转", "size": 120, "tone": "gold-hit-outline", "delay": 0},
+    {"text": "合同造假", "size": 120, "tone": "gold-hit-outline", "delay": 2.5},
+    {"text": "承包费不入账", "size": 116, "tone": "gold-hit-outline", "delay": 5.0},
+    {"text": "经办留痕跑不掉", "size": 104, "tone": "hit-outline", "delay": 7.5}
   ],
-  "source_date": "常见猫腻",
-  "source_title": "违规流转 · 合同造假 · 承包费不入账",
+  "source_date": "常见违纪情形",
+  "source_title": "资源发包要公开，经手记录笔笔可查",
   "source_delay": 10.5,
-  "source_foot": "廉政科普 · 据公开政策表述整理",
+  "source_foot": "警示教育 · 据公开纪律要求整理",
   "quote_out": 21.5,
   "final_in": 21.8,
   "share": {
-    "badge": "廉政科普 · 一词一条",
+    "badge": "纪律红线 · 警示教育",
     "headline": "收藏对照",
     "lines": ["欢迎分享给身边", "做纪检、搞合规的同志"],
-    "foot": "廉政科普 · 据公开政策表述整理"
+    "foot": "警示教育 · 据公开纪律要求整理"
   },
   "post": {
-    "title": "村里的「资源」是什么？土地山林鱼塘，承包流转有讲究。收藏对照。",
+    "title": "经办人注意：集体土地、鱼塘别暗箱流转，承包费不入账一查就露馅。收藏对照。",
     "alt_titles": [
-      "鱼塘承包费进了谁的账？农村三资第3讲讲清楚。",
-      "农村三资第3讲：资源怎么管，哪些做法不合规。"
+      "违规流转、合同造假、承包费不入账——集体资源碰不得。",
+      "经手集体资源发包的注意：每一笔都留痕。"
     ],
-    "hashtags": ["#AI反腐利器", "#农村三资", "#集体资源", "#基层监督", "#廉政科普"]
+    "hashtags": ["#AI反腐利器", "#农村三资", "#集体资源", "#廉政警示", "#收藏对照"]
   }
 }
