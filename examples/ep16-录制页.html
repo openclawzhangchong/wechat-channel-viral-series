@@ -109,9 +109,20 @@ body{position:relative}
 .share-rule{width:160px;height:4px;background:var(--gold);margin:54px auto 0;opacity:0;
   animation:popIn .4s ease-out 1.35s both}
 .share-note{position:absolute;bottom:96px;font-size:25px;color:var(--gold);opacity:.8}
+.hook{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:0 48px}
+.hook-badge{font-size:56px;font-weight:900;color:var(--cream);background:var(--hit);
+  padding:10px 40px;border-radius:8px;letter-spacing:6px;
+  -webkit-text-stroke:1px var(--cream)}
+.hook-lines{margin-top:64px;display:flex;flex-direction:column;gap:18px}
+.hook-line{font-weight:900;line-height:1.16;white-space:nowrap;letter-spacing:1px}
+.hook-sub{font-size:40px;font-weight:700;color:var(--cream);opacity:.9;margin-top:66px}
+.hook-foot{position:absolute;bottom:96px;font-size:26px;color:var(--gold);opacity:.85}
 
-#s1{animation:s1life 30.00s linear both}
-@keyframes s1life{0%,71.667%{opacity:1}72.667%,100%{opacity:0}}
+#s0{animation:s0life 30.00s linear both}
+@keyframes s0life{0%,15.000%{opacity:1}16.000%,100%{opacity:0}}
+#s1{opacity:0;animation:s1life 30.00s linear both}
+@keyframes s1life{0%,16.000%{opacity:0}17.000%,71.667%{opacity:1}72.667%,100%{opacity:0}}
 #s3{opacity:0;animation:s3in .5s linear 21.80s both}
 @keyframes s3in{0%{opacity:0}100%{opacity:1}}
 </style>
@@ -119,19 +130,28 @@ body{position:relative}
 <body data-total="30.00">
 <div class="stage">
   <div class="bg"></div><div class="frame"></div>
-
+  <div id="s0" class="stage">
+    <div class="hook">
+      <div class="hook-badge">明确！</div>
+      <div class="hook-lines"><div class="hook-line t-white" style="font-size:108px">公职人员犯罪</div>
+<div class="hook-line t-gold" style="font-size:112px">符合这些情形</div>
+<div class="hook-line t-cyan" style="font-size:138px">可以不开除</div></div>
+      <div class="hook-sub">（含公务员、参公、事业和国企）</div>
+      <div class="hook-foot">来源：财会月刊 · 据《政务处分法》第十四条整理</div>
+    </div>
+  </div>
   <div id="s1" class="stage">
     
     <div class="quote">
       <div class="line-tone t-white" style="font-size:88px">政务处分法第十四条：</div>
-      <div class="line-tone t-gold" style="font-size:126px">因过失犯罪</div>
-<div class="line-tone t-gold line-gap pop" style="font-size:92px;animation-delay:2.20s">判处三年以下有期徒刑</div>
-<div class="line-tone t-hit line-gap pop" style="font-size:136px;animation-delay:4.40s">一般应当开除</div>
-<div class="line-tone t-gold-hit line-gap pop" style="font-size:128px;animation-delay:6.60s">案件情况特殊</div>
-<div class="line-tone t-cyan line-gap pop" style="font-size:138px;animation-delay:8.80s">可以不予开除</div>
-<div class="line-tone t-gold-hit line-gap pop" style="font-size:100px;animation-delay:11.00s">须报上一级机关批准</div>
+      <div class="line-tone t-gold pop" style="font-size:126px;animation-delay:4.80s">因过失犯罪</div>
+<div class="line-tone t-gold line-gap pop" style="font-size:92px;animation-delay:6.50s">判处三年以下有期徒刑</div>
+<div class="line-tone t-hit line-gap pop" style="font-size:136px;animation-delay:8.20s">一般应当开除</div>
+<div class="line-tone t-gold-hit line-gap pop" style="font-size:128px;animation-delay:9.90s">案件情况特殊</div>
+<div class="line-tone t-cyan line-gap pop" style="font-size:138px;animation-delay:11.60s">可以不予开除</div>
+<div class="line-tone t-gold-hit line-gap pop" style="font-size:100px;animation-delay:13.30s">须报上一级机关批准</div>
     </div>
-    <div class="source" style="animation-delay:13.20s"><div class="rule"></div><div class="date">《公职人员政务处分法》第十四条</div><div class="title">据《财会月刊》2026-12-26 文章整理</div></div>
+    <div class="source" style="animation-delay:15.20s"><div class="rule"></div><div class="date">《公职人员政务处分法》第十四条</div><div class="title">据《财会月刊》2026-12-26 文章整理</div></div>
     <div class="src-tag">来源：财会月刊 · 据《政务处分法》第十四条整理</div>
   </div>
 

@@ -4,19 +4,31 @@
   "mode": "quote_only",
   "page_title": "政策金句 · 第4期｜政务处分法第十四条",
   "total": 30.0,
+  "hook": {
+    "badge": "明确！",
+    "lines": [
+      {"text": "公职人员犯罪", "size": 108, "tone": "white"},
+      {"text": "符合这些情形", "size": 112, "tone": "gold"},
+      {"text": "可以不开除", "size": 138, "tone": "cyan"}
+    ],
+    "sub": "（含公务员、参公、事业和国企）",
+    "foot": "来源：财会月刊 · 据《政务处分法》第十四条整理",
+    "out": 4.5,
+    "quote_in": 4.8
+  },
   "source_line": "政务处分法第十四条：",
   "source_size": 88,
   "lines": [
     {"text": "因过失犯罪", "size": 126, "tone": "gold", "delay": 0},
-    {"text": "判处三年以下有期徒刑", "size": 92, "tone": "gold", "delay": 2.2},
-    {"text": "一般应当开除", "size": 136, "tone": "hit-outline", "delay": 4.4},
-    {"text": "案件情况特殊", "size": 128, "tone": "gold-hit-outline", "delay": 6.6},
-    {"text": "可以不予开除", "size": 138, "tone": "cyan", "delay": 8.8},
-    {"text": "须报上一级机关批准", "size": 100, "tone": "gold-hit-outline", "delay": 11.0}
+    {"text": "判处三年以下有期徒刑", "size": 92, "tone": "gold", "delay": 1.7},
+    {"text": "一般应当开除", "size": 136, "tone": "hit-outline", "delay": 3.4},
+    {"text": "案件情况特殊", "size": 128, "tone": "gold-hit-outline", "delay": 5.1},
+    {"text": "可以不予开除", "size": 138, "tone": "cyan", "delay": 6.8},
+    {"text": "须报上一级机关批准", "size": 100, "tone": "gold-hit-outline", "delay": 8.5}
   ],
   "source_date": "《公职人员政务处分法》第十四条",
   "source_title": "据《财会月刊》2026-12-26 文章整理",
-  "source_delay": 13.2,
+  "source_delay": 10.4,
   "source_foot": "来源：财会月刊 · 据《政务处分法》第十四条整理",
   "quote_out": 21.5,
   "final_in": 21.8,

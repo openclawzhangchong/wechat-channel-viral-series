@@ -143,6 +143,15 @@ body{position:relative}
 .share-rule{width:160px;height:4px;background:var(--gold);margin:54px auto 0;opacity:0;
   animation:popIn .4s ease-out 1.35s both}
 .share-note{position:absolute;bottom:96px;font-size:25px;color:var(--gold);opacity:.8}
+.hook{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:0 48px}
+.hook-badge{font-size:56px;font-weight:900;color:var(--cream);background:var(--hit);
+  padding:10px 40px;border-radius:8px;letter-spacing:6px;
+  -webkit-text-stroke:1px var(--cream)}
+.hook-lines{margin-top:64px;display:flex;flex-direction:column;gap:18px}
+.hook-line{font-weight:900;line-height:1.16;white-space:nowrap;letter-spacing:1px}
+.hook-sub{font-size:40px;font-weight:700;color:var(--cream);opacity:.9;margin-top:66px}
+.hook-foot{position:absolute;bottom:96px;font-size:26px;color:var(--gold);opacity:.85}
 """
 
 
@@ -209,13 +218,28 @@ def build_html(cfg, theme):
     b_out = float(cfg.get("backend_out", 25.3))
     b_gone = b_out + 0.50
     f_in = float(cfg.get("final_in", 21.8 if quote_only else 25.6))
+    hook = cfg.get("hook") if quote_only else None
+    quote_in = float(hook.get("quote_in", 4.8)) if hook else 0.0
 
     # 单条百分比关键帧控制场景显隐；绝不在同一元素叠两条带 both 的动画
-    life = "\n".join([
-        "#s1{animation:s1life %.2fs linear both}" % total,
-        "@keyframes s1life{0%%,%.3f%%{opacity:1}%.3f%%,100%%{opacity:0}}"
-        % (pct(q_out, total), pct(q_gone, total)),
-    ])
+    if hook:
+        hook_out = float(hook.get("out", 4.5))
+        hook_gone = hook_out + 0.30
+        life = "\n".join([
+            "#s0{animation:s0life %.2fs linear both}" % total,
+            "@keyframes s0life{0%%,%.3f%%{opacity:1}%.3f%%,100%%{opacity:0}}"
+            % (pct(hook_out, total), pct(hook_gone, total)),
+            "#s1{opacity:0;animation:s1life %.2fs linear both}" % total,
+            "@keyframes s1life{0%%,%.3f%%{opacity:0}%.3f%%,%.3f%%{opacity:1}%.3f%%,100%%{opacity:0}}"
+            % (pct(quote_in, total), pct(quote_in + 0.30, total),
+               pct(q_out, total), pct(q_gone, total)),
+        ])
+    else:
+        life = "\n".join([
+            "#s1{animation:s1life %.2fs linear both}" % total,
+            "@keyframes s1life{0%%,%.3f%%{opacity:1}%.3f%%,100%%{opacity:0}}"
+            % (pct(q_out, total), pct(q_gone, total)),
+        ])
     backend = None if quote_only else cfg.get("backend")
     if backend:
         life += "\n" + "\n".join([
@@ -229,8 +253,16 @@ def build_html(cfg, theme):
         "@keyframes s3in{0%{opacity:0}100%{opacity:1}}",
     ])
 
-    lines_html = "\n".join(render_line(x, i) for i, x in enumerate(cfg.get("lines", [])))
-    source_delay = float(cfg.get("source_delay", 9.1))
+    if hook:
+        offset_lines = []
+        for x in cfg.get("lines", []):
+            d = dict(x)
+            d["delay"] = float(d.get("delay", 0)) + quote_in
+            offset_lines.append(d)
+    else:
+        offset_lines = cfg.get("lines", [])
+    lines_html = "\n".join(render_line(x, i) for i, x in enumerate(offset_lines))
+    source_delay = float(cfg.get("source_delay", 9.1)) + quote_in
     src = ""
     if cfg.get("source_date") or cfg.get("source_title"):
         src = (
@@ -320,6 +352,32 @@ def build_html(cfg, theme):
             '  </div>'
             % (fin_badge, name_html, fin_line, fin_cta, fin_note)
         )
+    s0 = ""
+    if hook:
+        h_lines = "\n".join(
+            '<div class="hook-line %s" style="font-size:%dpx">%s</div>'
+            % (TONE_CLASS.get(x.get("tone", "gold"), "t-gold"),
+               int(x.get("size", 118)), html.escape(x["text"]))
+            for x in hook.get("lines", [])
+        )
+        s0 = (
+            '  <div id="s0" class="stage">\n'
+            '    <div class="hook">\n'
+            '      %s\n'
+            '      <div class="hook-lines">%s</div>\n'
+            '      %s\n'
+            '      <div class="hook-foot">%s</div>\n'
+            '    </div>\n'
+            '  </div>'
+            % (
+                ('<div class="hook-badge">%s</div>' % html.escape(hook["badge"]))
+                if hook.get("badge") else "",
+                h_lines,
+                ('<div class="hook-sub">%s</div>' % html.escape(hook["sub"]))
+                if hook.get("sub") else "",
+                html.escape(hook.get("foot", cfg.get("source_foot", ""))),
+            )
+        )
     doc = """<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -335,7 +393,7 @@ def build_html(cfg, theme):
 <body data-total="%.2f">
 <div class="stage">
   <div class="bg"></div><div class="frame"></div>
-
+%s
   <div id="s1" class="stage">
     %s
     <div class="quote">
@@ -355,6 +413,7 @@ def build_html(cfg, theme):
         CYAN_BY_THEME.get(theme, CYAN_BY_THEME["crimson"]),
         STROKE_BY_THEME.get(theme, STROKE_BY_THEME["crimson"]),
         CSS, life, total,
+        s0,
         brand_html,
         int(cfg.get("source_size", 94)),
         html.escape(cfg.get("source_line", "中纪委网站：")),
