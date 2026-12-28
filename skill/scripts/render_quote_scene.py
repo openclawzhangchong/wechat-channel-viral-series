@@ -1,0 +1,354 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Template H (政策金句逐行出字款): config JSON -> standalone 9:16 HTML.
+
+首帧即「权威来源 + 第一行大字」可直接作封面；随后正文一行一行蹦出，
+补出处落款；再切一屏白底模拟后台把官方金句嫁接到智策Ai纪检系统；最后片尾徽章。
+全部为纯 CSS 动画，供 render_video.py 冻结逐帧截图。
+"""
+import argparse
+import html
+import json
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from themes import apply_theme, add_theme_arg  # noqa: E402
+
+CYAN_BY_THEME = {
+    "crimson": "#24e4d2",
+    "navy": "#35e0d0",
+    "jade": "#39e0a8",
+    "violet": "#55d9f0",
+    "slate": "#4bd8e6",
+}
+STROKE_BY_THEME = {
+    "crimson": "#3a0908",
+    "navy": "#061729",
+    "jade": "#07231e",
+    "violet": "#180a29",
+    "slate": "#0e151f",
+}
+
+TONE_CLASS = {
+    "white": "t-white",
+    "gold": "t-gold",
+    "hit-outline": "t-hit",
+    "cyan": "t-cyan",
+    "gold-hit-outline": "t-gold-hit",
+}
+
+CSS = r"""
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--red-dark);
+  font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}
+body{position:relative}
+.stage{position:absolute;inset:0;overflow:hidden}
+.bg{position:absolute;inset:0;
+  background:
+    linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,.3)),
+    repeating-linear-gradient(45deg, rgba(255,255,255,.025) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(-45deg, rgba(0,0,0,.22) 0 2px, transparent 2px 7px),
+    radial-gradient(ellipse at 50% 40%, var(--red) 0%, var(--red-dark) 100%);}
+.frame{position:absolute;inset:24px;border:3px solid var(--gold);border-radius:8px;opacity:.42;pointer-events:none}
+.frame::before,.frame::after{content:"";position:absolute;left:38px;right:38px;height:2px;background:var(--gold);opacity:.9}
+.frame::before{top:26px}.frame::after{bottom:26px}
+
+.line-tone{font-weight:900;line-height:1.16;letter-spacing:1px;white-space:nowrap;
+  transform-origin:50% 50%}
+.t-white{color:var(--cream);-webkit-text-stroke:2px var(--quote-stroke);
+  text-shadow:0 8px 0 rgba(0,0,0,.45)}
+.t-gold{color:var(--gold);-webkit-text-stroke:3px var(--quote-stroke);
+  text-shadow:0 9px 0 rgba(0,0,0,.42)}
+.t-hit{color:var(--hit);-webkit-text-stroke:6px var(--cream);
+  text-shadow:0 10px 0 rgba(0,0,0,.45)}
+.t-cyan{color:var(--cyan);-webkit-text-stroke:3px var(--quote-stroke);
+  text-shadow:0 10px 0 rgba(0,0,0,.42)}
+.t-gold-hit{color:var(--gold);-webkit-text-stroke:7px var(--hit);
+  text-shadow:0 10px 0 rgba(0,0,0,.42)}
+.line-gap{margin-top:12px}
+.pop{opacity:0;animation:popIn .42s cubic-bezier(.18,.9,.32,1.35) both}
+@keyframes popIn{0%{opacity:0;transform:scale(.74) translateY(26px)}
+                 100%{opacity:1;transform:scale(1) translateY(0)}}
+.brand{position:absolute;top:78px;right:66px;font-size:30px;font-weight:700;
+  color:var(--gold);letter-spacing:2px;padding:10px 22px;
+  border:2px solid var(--gold);border-radius:6px;
+  animation:brandOut .4s linear 3.6s both}
+@keyframes brandOut{0%{opacity:1}100%{opacity:0}}
+.quote{position:absolute;top:214px;left:0;width:1080px;padding:0 46px;text-align:center}
+.source{position:absolute;left:64px;right:64px;top:1440px;text-align:center;opacity:0;
+  animation:popIn .5s ease-out both}
+.source .rule{width:220px;height:4px;background:var(--gold);margin:0 auto 26px}
+.source .date{font-size:40px;font-weight:700;color:var(--cream);letter-spacing:2px}
+.source .title{font-size:34px;font-weight:400;color:var(--cream);opacity:.9;margin-top:12px;line-height:1.5}
+.src-tag{position:absolute;left:64px;bottom:96px;font-size:26px;color:var(--gold);opacity:.78;letter-spacing:1px}
+
+.card{position:absolute;left:54px;top:206px;width:972px;height:1360px;
+  background:#fbfbfd;border:4px solid var(--gold);border-radius:16px;overflow:hidden}
+.c-head{height:132px;background:var(--sys-red);display:flex;align-items:center;justify-content:space-between;
+  padding:0 36px;border-bottom:6px solid var(--gold)}
+.c-head .sys{font-size:44px;font-weight:900;color:var(--cream);letter-spacing:1px}
+.c-head .pill{font-size:24px;color:var(--gold);border:2px solid var(--gold);
+  padding:8px 16px;border-radius:6px}
+.c-sub{height:74px;background:#f3efe9;padding:0 36px;display:flex;align-items:center;
+  justify-content:space-between;font-size:28px;color:#5a5f6b;border-bottom:2px solid #e4e0da}
+.c-sub b{color:var(--hit-ink)}
+.rows{padding:28px 30px}
+.row{height:256px;background:#fff;border:2px solid #e3e5ea;border-radius:10px;
+  margin-bottom:22px;padding:24px 28px;position:relative;opacity:0;
+  animation:popIn .38s ease-out both}
+.row.hot{border:4px solid var(--hit);background:var(--hit-soft-2)}
+.row .top{display:flex;align-items:baseline;justify-content:space-between}
+.row .who{font-size:42px;font-weight:900;color:#1e232c}
+.row .time{font-size:28px;color:#6b7280;font-weight:600}
+.row .rule{font-size:33px;font-weight:700;color:#2c313c;margin-top:16px;line-height:1.4}
+.row .rule em{font-style:normal;color:var(--hit)}
+.row .foot{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
+.row .cnt{font-size:30px;font-weight:700;color:var(--hit-ink)}
+.row .risk{font-size:30px;font-weight:900;color:#fff;background:var(--hit);
+  padding:8px 18px;border-radius:6px}
+.row .stamp{position:absolute;right:28px;top:78px;font-size:38px;font-weight:900;
+  color:var(--gold);border:4px solid var(--gold);padding:6px 14px;border-radius:8px;
+  letter-spacing:4px;opacity:0;animation:stampIn .3s ease-out both}
+@keyframes stampIn{0%{opacity:0;transform:scale(1.7) rotate(-8deg)}
+                   100%{opacity:1;transform:scale(1) rotate(-8deg)}}
+.flow{margin:6px 30px 0;padding:22px 26px;background:var(--red-dark);border-radius:10px;
+  display:flex;align-items:center;justify-content:space-between;opacity:0;
+  animation:popIn .4s ease-out both}
+.flow .steps{font-size:30px;font-weight:700;color:var(--cream);letter-spacing:1px}
+.flow .steps span{color:var(--gold)}
+.flow .score{font-size:32px;font-weight:900;color:var(--gold)}
+.solid{position:absolute;left:64px;bottom:88px;font-size:24px;color:var(--cream);opacity:.85;line-height:1.6}
+.solid b{color:var(--gold)}
+
+.final{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:0 60px}
+.final .badge{font-size:54px;font-weight:700;color:var(--gold);letter-spacing:5px;
+  padding:14px 38px;border:3px solid var(--gold);border-radius:8px}
+.final .name{font-size:98px;font-weight:900;color:var(--cream);margin-top:52px;
+  -webkit-text-stroke:2px var(--red-dark);text-shadow:0 10px 0 rgba(0,0,0,.4)}
+.final .line{font-size:52px;font-weight:700;color:var(--cyan);margin-top:34px}
+.final .cta{font-size:38px;font-weight:400;color:var(--cream);opacity:.86;margin-top:26px}
+.final .note{position:absolute;bottom:96px;font-size:25px;color:var(--gold);opacity:.8}
+"""
+
+
+def pct(sec, total):
+    return round(sec / total * 100.0, 3)
+
+
+def render_line(item, idx):
+    text = html.escape(item["text"])
+    size = int(item.get("size", 120))
+    tone = TONE_CLASS.get(item.get("tone", "gold"), "t-gold")
+    delay = float(item.get("delay", 0))
+    cls = "line-tone " + tone
+    if idx > 0:
+        cls += " line-gap"
+    if delay > 0:
+        cls += " pop"
+        style = ' style="font-size:%dpx;animation-delay:%.2fs"' % (size, delay)
+    else:
+        style = ' style="font-size:%dpx"' % size
+    return '<div class="%s"%s>%s</div>' % (cls, style, text)
+
+
+def render_rows(backend):
+    out = []
+    for r in backend.get("rows", []):
+        cls = "row hot" if r.get("hot") else "row"
+        style = ' style="animation-delay:%.2fs"' % float(r.get("delay", 0))
+        rule = html.escape(r.get("rule", ""))
+        if r.get("hi"):
+            rule += "<em>" + html.escape(r["hi"]) + "</em>"
+        rule += html.escape(r.get("rule2", ""))
+        stamp = ""
+        if r.get("hot") and backend.get("stamp_delay") is not None:
+            stamp = '<div class="stamp" style="animation-delay:%.2fs">命中</div>' % float(
+                backend["stamp_delay"]
+            )
+        out.append(
+            '<div class="%s"%s>'
+            '<div class="top"><div class="who">%s</div><div class="time">%s</div></div>'
+            '<div class="rule">%s</div>'
+            '<div class="foot"><div class="cnt">%s</div><div class="risk">%s</div></div>'
+            '%s</div>'
+            % (
+                cls, style, html.escape(r.get("who", "")),
+                html.escape(r.get("time", "")), rule,
+                html.escape(r.get("count", "")), html.escape(r.get("risk", "")),
+                stamp,
+            )
+        )
+    return "\n        ".join(out)
+
+
+def build_html(cfg, theme):
+    total = float(cfg.get("total", 30.0))
+    q_out = float(cfg.get("quote_out", 14.55))
+    q_gone = q_out + 0.30
+    b_in = float(cfg.get("backend_in", 14.4))
+    b_full = b_in + 0.45
+    b_out = float(cfg.get("backend_out", 25.3))
+    b_gone = b_out + 0.50
+    f_in = float(cfg.get("final_in", 25.6))
+
+    # 单条百分比关键帧控制场景显隐；绝不在同一元素叠两条带 both 的动画
+    life = "\n".join([
+        "#s1{animation:s1life %.2fs linear both}" % total,
+        "@keyframes s1life{0%%,%.3f%%{opacity:1}%.3f%%,100%%{opacity:0}}"
+        % (pct(q_out, total), pct(q_gone, total)),
+    ])
+    backend = cfg.get("backend")
+    if backend:
+        life += "\n" + "\n".join([
+            "#s2{opacity:0;animation:s2life %.2fs linear both}" % total,
+            "@keyframes s2life{0%%,%.3f%%{opacity:0}%.3f%%,%.3f%%{opacity:1}%.3f%%,100%%{opacity:0}}"
+            % (pct(b_in, total), pct(b_full, total),
+               pct(b_out, total), pct(b_gone, total)),
+        ])
+    life += "\n" + "\n".join([
+        "#s3{opacity:0;animation:s3in .5s linear %.2fs both}" % f_in,
+        "@keyframes s3in{0%{opacity:0}100%{opacity:1}}",
+    ])
+
+    lines_html = "\n".join(render_line(x, i) for i, x in enumerate(cfg.get("lines", [])))
+    source_delay = float(cfg.get("source_delay", 9.1))
+    src = ""
+    if cfg.get("source_date") or cfg.get("source_title"):
+        src = (
+            '<div class="source" style="animation-delay:%.2fs">'
+            '<div class="rule"></div>'
+            '<div class="date">%s</div>'
+            '<div class="title">%s</div></div>'
+            % (source_delay, html.escape(cfg.get("source_date", "")),
+               html.escape(cfg.get("source_title", "")))
+        )
+
+    s2 = ""
+    if backend:
+        steps = backend.get("flow", [])
+        steps_html = " <span>›</span> ".join(html.escape(s) for s in steps)
+        note_lines = str(backend.get("note", "模拟演示 · 非真实案例")).split("|")
+        note_html = "<br>".join(html.escape(x) for x in note_lines)
+        s2 = """
+  <div id="s2" class="stage">
+    <div class="card">
+      <div class="c-head"><div class="sys">%s</div><div class="pill">%s</div></div>
+      <div class="c-sub"><div>%s</div><div><b>%s</b></div></div>
+      <div class="rows">
+        %s
+      </div>
+      <div class="flow" style="animation-delay:%.2fs"><div class="steps">%s</div><div class="score">%s</div></div>
+    </div>
+    <div class="solid">%s</div>
+  </div>
+""" % (
+            html.escape(backend.get("title", "智策Ai纪检系统 · 预警命中")),
+            html.escape(backend.get("pill", "模拟演示")),
+            html.escape(backend.get("sub", "")),
+            html.escape(backend.get("count", "")),
+            render_rows(backend),
+            float(backend.get("flow_delay", 21.6)),
+            steps_html,
+            html.escape(backend.get("score", "")),
+            note_html,
+        )
+
+    fin = cfg.get("final", {})
+    doc = """<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1080, initial-scale=1">
+<title>%s</title>
+<style>
+:root{--cyan:%s;--quote-stroke:%s;--ink:#1e232c;--hit-soft-2:#fff8f5}
+%s
+%s
+</style>
+</head>
+<body data-total="%.2f">
+<div class="stage">
+  <div class="bg"></div><div class="frame"></div>
+
+  <div id="s1" class="stage">
+    %s
+    <div class="quote">
+      <div class="line-tone t-white" style="font-size:%dpx">%s</div>
+      %s
+    </div>
+    %s
+    <div class="src-tag">%s</div>
+  </div>
+%s
+  <div id="s3" class="stage">
+    <div class="final">
+      <div class="badge">%s</div>
+      <div class="name">%s</div>
+      <div class="line">%s</div>
+      <div class="cta">%s</div>
+      <div class="note">%s</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
+""" % (
+        html.escape(cfg.get("page_title", "政策金句")),
+        CYAN_BY_THEME.get(theme, CYAN_BY_THEME["crimson"]),
+        STROKE_BY_THEME.get(theme, STROKE_BY_THEME["crimson"]),
+        CSS, life, total,
+        ('<div class="brand">%s</div>' % html.escape(cfg["brand"])) if cfg.get("brand") else "",
+        int(cfg.get("source_size", 94)),
+        html.escape(cfg.get("source_line", "中纪委网站：")),
+        lines_html,
+        src,
+        html.escape(cfg.get("source_foot", "")),
+        s2,
+        html.escape(fin.get("badge", "AI监督系列 · 政策金句")),
+        html.escape(fin.get("name", cfg.get("brand", ""))),
+        html.escape(fin.get("line", "")),
+        html.escape(fin.get("cta", "")),
+        html.escape(fin.get("note", "模拟演示 · 非真实案例")),
+    )
+    return apply_theme(doc, theme)
+
+
+def write_caption(cfg, html_path):
+    post = cfg.get("post")
+    if not post:
+        return None
+    out = html_path.with_name(html_path.stem + "-发布文案.md")
+    parts = ["# %s｜发布文案\n" % cfg.get("page_title", "政策金句")]
+    parts.append("## 主推标题\n%s\n" % post.get("title", ""))
+    alts = post.get("alt_titles", [])
+    if alts:
+        parts.append("## 备选标题\n" + "\n".join("%d. %s" % (i + 1, a) for i, a in enumerate(alts)) + "\n")
+    tags = " ".join(post.get("hashtags", []))
+    parts.append("## 话题标签\n%s\n" % tags)
+    parts.append("## 可直接粘贴正文\n%s\n%s\n" % (post.get("title", ""), tags))
+    if cfg.get("source_title"):
+        parts.append("## 合规备注\n- 大字摘录自官方公开原文，画面已标注来源与日期。\n- 末屏后台为功能示意，数据均为模拟，常驻「模拟演示 · 非真实案例」标注。\n")
+    out.write_text("\n".join(parts), encoding="utf-8")
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--config", required=True)
+    ap.add_argument("--output", required=True)
+    add_theme_arg(ap, "crimson")
+    args = ap.parse_args()
+    cfg = json.loads(pathlib.Path(args.config).read_text(encoding="utf-8"))
+    out = pathlib.Path(args.output).resolve()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(build_html(cfg, args.theme), encoding="utf-8")
+    print(out)
+    cap = write_caption(cfg, out)
+    if cap:
+        print(cap)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
