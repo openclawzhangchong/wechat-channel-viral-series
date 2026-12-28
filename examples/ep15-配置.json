@@ -1,49 +1,30 @@
 {
   "episode": 15,
   "series": "AI监督系列 · 政策金句",
+  "mode": "quote_only",
   "page_title": "政策金句 · 第3期｜紧盯民生领域",
   "total": 30.0,
-  "brand": "智策Ai纪检利器",
   "source_line": "中央纪委国家监委网站：",
   "source_size": 82,
   "lines": [
     {"text": "紧盯医保、养老", "size": 112, "tone": "gold", "delay": 0},
-    {"text": "“校园餐”", "size": 136, "tone": "hit-outline", "delay": 1.6},
-    {"text": "农村集体“三资”", "size": 108, "tone": "gold-hit-outline", "delay": 3.1},
-    {"text": "以小切口做实基层监督", "size": 92, "tone": "gold", "delay": 4.6},
-    {"text": "精准整治", "size": 140, "tone": "cyan", "delay": 6.1},
-    {"text": "微腐败和作风顽疾", "size": 112, "tone": "gold-hit-outline", "delay": 7.5}
+    {"text": "“校园餐”", "size": 136, "tone": "hit-outline", "delay": 2.2},
+    {"text": "农村集体“三资”", "size": 108, "tone": "gold-hit-outline", "delay": 4.4},
+    {"text": "以小切口做实基层监督", "size": 92, "tone": "gold", "delay": 6.6},
+    {"text": "精准整治", "size": 140, "tone": "cyan", "delay": 8.8},
+    {"text": "微腐败和作风顽疾", "size": 112, "tone": "gold-hit-outline", "delay": 11.0}
   ],
   "source_date": "12月24日 中央纪委国家监委网站",
   "source_title": "《笔谈丨为民造福践初心》",
-  "source_delay": 9.1,
+  "source_delay": 13.2,
   "source_foot": "来源：中央纪委国家监委网站 · 原文摘录",
-  "quote_out": 14.55,
-  "backend_in": 14.4,
-  "backend_out": 25.3,
-  "final_in": 25.6,
-  "backend": {
-    "title": "智策Ai纪检系统 · 预警命中",
-    "pill": "模拟演示",
-    "sub": "民生领域资金流水 · 规则自动比对",
-    "count": "3 条命中",
-    "rows": [
-      {"who": "李**", "time": "10:12 · 校园餐采购", "rule": "同一供应商 ", "hi": "连续中标 4 次", "rule2": "，报价高于均价", "count": "命中 4 次 · 轨迹已固化", "risk": "高危 96%", "delay": 15.5},
-      {"who": "王**", "time": "15:38 · 医保报销", "rule": "报销明细与就诊记录 ", "hi": "不符", "rule2": "，疑虚报冒领", "count": "命中 3 笔 · 轨迹已固化", "risk": "高危 95%", "hot": true, "delay": 17.5},
-      {"who": "赵**", "time": "09:40 · 集体“三资”", "rule": "集体土地租金 ", "hi": "转入个人账户", "rule2": "，时序集中", "count": "命中 2 笔 · 轨迹已固化", "risk": "高危 97%", "delay": 19.5}
-    ],
-    "stamp_delay": 20.6,
-    "flow": ["预警命中", "线索登记", "核查中"],
-    "flow_delay": 21.6,
-    "score": "综合风险 97%",
-    "note": "模拟演示 · 非真实案例|画面为功能示意，非真实办案画面"
-  },
+  "quote_out": 26.5,
+  "final_in": 26.8,
   "final": {
-    "badge": "AI监督系列 · 政策金句",
-    "name": "智策Ai纪检利器",
-    "line": "把监督延伸到群众身边",
-    "cta": "收藏对照 · 守护民生钱袋子",
-    "note": "模拟演示 · 非真实案例"
+    "badge": "政策原文 · 收藏对照",
+    "line": "让监督延伸到群众身边",
+    "cta": "收藏对照 · 原句出自中央纪委国家监委网站",
+    "note": "来源：中央纪委国家监委网站 · 原文摘录"
   },
   "post": {
     "title": "中央纪委国家监委网站：紧盯医保、养老、“校园餐”、农村集体“三资”，精准整治微腐败。收藏对照。",

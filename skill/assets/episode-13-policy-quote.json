@@ -1,48 +1,29 @@
 {
   "episode": 13,
   "series": "AI监督系列 · 政策金句",
+  "mode": "quote_only",
   "page_title": "政策金句 · 第1期｜蝇贪蚁腐",
   "total": 30.0,
-  "brand": "智策Ai纪检利器",
   "source_line": "中纪委网站：",
   "lines": [
     {"text": "人民群众", "size": 126, "tone": "gold", "delay": 0},
-    {"text": "对近在眼前的", "size": 112, "tone": "gold", "delay": 1.6},
-    {"text": "“蝇贪蚁腐”", "size": 132, "tone": "hit-outline", "delay": 3.1},
-    {"text": "深恶痛绝", "size": 142, "tone": "cyan", "delay": 4.6},
-    {"text": "迫切渴望", "size": 126, "tone": "gold-hit-outline", "delay": 6.1},
-    {"text": "加以整治", "size": 126, "tone": "gold-hit-outline", "delay": 7.5}
+    {"text": "对近在眼前的", "size": 112, "tone": "gold", "delay": 2.2},
+    {"text": "“蝇贪蚁腐”", "size": 132, "tone": "hit-outline", "delay": 4.4},
+    {"text": "深恶痛绝", "size": 142, "tone": "cyan", "delay": 6.6},
+    {"text": "迫切渴望", "size": 126, "tone": "gold-hit-outline", "delay": 8.8},
+    {"text": "加以整治", "size": 126, "tone": "gold-hit-outline", "delay": 11.0}
   ],
   "source_date": "12月26日 中纪委网站发文",
   "source_title": "《常态化整治群众身边不正之风和腐败问题》",
-  "source_delay": 9.1,
+  "source_delay": 13.2,
   "source_foot": "来源：中央纪委国家监委网站 · 原文摘录",
-  "quote_out": 14.55,
-  "backend_in": 14.4,
-  "backend_out": 25.3,
-  "final_in": 25.6,
-  "backend": {
-    "title": "智策Ai纪检系统 · 预警命中",
-    "pill": "模拟演示",
-    "sub": "群众身边不正之风 · 民生资金规则比对",
-    "count": "3 条命中",
-    "rows": [
-      {"who": "李**", "time": "21:42 · 惠农补贴", "rule": "补贴账户与亲属卡 ", "hi": "高频往来", "rule2": "，时序集中", "count": "命中 3 次 · 轨迹已固化", "risk": "高危 96%", "delay": 15.5},
-      {"who": "王**", "time": "14:36 · 医保基金", "rule": "报销明细与就诊记录 ", "hi": "不符", "rule2": "，金额偏差异常", "count": "命中 2 笔 · 轨迹已固化", "risk": "高危 94%", "hot": true, "delay": 17.5},
-      {"who": "赵**", "time": "09:18 · 校园餐采购", "rule": "同源食材采购价 ", "hi": "高于均价 38%", "rule2": "，重复出现", "count": "命中 5 次 · 轨迹已固化", "risk": "高危 97%", "delay": 19.5}
-    ],
-    "stamp_delay": 20.6,
-    "flow": ["预警命中", "线索登记", "核查中"],
-    "flow_delay": 21.6,
-    "score": "综合风险 96%",
-    "note": "模拟演示 · 非真实案例|画面为功能示意，非真实办案画面"
-  },
+  "quote_out": 26.5,
+  "final_in": 26.8,
   "final": {
-    "badge": "AI监督系列 · 政策金句",
-    "name": "智策Ai纪检利器",
-    "line": "把监督延伸到群众身边",
-    "cta": "收藏对照 · 让监督更早一步",
-    "note": "模拟演示 · 非真实案例"
+    "badge": "政策原文 · 收藏对照",
+    "line": "让监督延伸到群众身边",
+    "cta": "收藏对照 · 原句出自中央纪委国家监委网站",
+    "note": "来源：中央纪委国家监委网站 · 原文摘录"
   },
   "post": {
     "title": "中纪委网站：对近在眼前的“蝇贪蚁腐”，群众深恶痛绝。收藏对照。",

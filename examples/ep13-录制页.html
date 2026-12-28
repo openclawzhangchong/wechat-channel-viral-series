@@ -5,10 +5,8 @@
 <meta name="viewport" content="width=1080, initial-scale=1">
 <title>政策金句 · 第1期｜蝇贪蚁腐</title>
 <style>
-:root{
-  --red:#5d0b14; --red-dark:#220408; --gold:#ffd24a;
-  --cream:#fff7e6; --hit:#e8432b; --cyan:#24e4d2; --ink:#1e232c;
-}
+:root{--cyan:#24e4d2;--quote-stroke:#3a0908;--ink:#1e232c;--hit-soft-2:#fff8f5--red:#a11212;--red-dark:#6d0b0b;--gold:#f0c96a;--gold-2:#e8b84b;--cream:#fff6e6;--cream-rgb:255,246,230;--gold-rgb:240,201,106;--red-rgb:161,18,18;--sys-red:#9e1414;--sys-rgb:158,20,20;--hit:#c62828;--hit-rgb:198,40,40;--hit-soft:#fdecec;--hit-soft-2:#fff4f4;--hit-line:#f7d9d9;--hit-ink:#c62828;--ok:#1f7a4d;--ok-soft:#e7f4ec;--ok-line:#c4d6cb;--ok-ink:#7fa98d;}
+
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:1080px;height:1920px;overflow:hidden;background:var(--red-dark);
   font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}
@@ -16,162 +14,123 @@ body{position:relative}
 .stage{position:absolute;inset:0;overflow:hidden}
 .bg{position:absolute;inset:0;
   background:
+    linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,.3)),
     repeating-linear-gradient(45deg, rgba(255,255,255,.025) 0 2px, transparent 2px 7px),
     repeating-linear-gradient(-45deg, rgba(0,0,0,.22) 0 2px, transparent 2px 7px),
-    radial-gradient(ellipse at 50% 40%, #7e1321 0%, #500a12 52%, #230408 100%);}
-.frame{position:absolute;inset:24px;border:3px solid rgba(255,210,74,.42);border-radius:8px;pointer-events:none}
-.frame::before,.frame::after{content:"";position:absolute;left:38px;right:38px;height:2px;background:rgba(255,210,74,.55)}
+    radial-gradient(ellipse at 50% 40%, var(--red) 0%, var(--red-dark) 100%);}
+.frame{position:absolute;inset:24px;border:3px solid var(--gold);border-radius:8px;opacity:.42;pointer-events:none}
+.frame::before,.frame::after{content:"";position:absolute;left:38px;right:38px;height:2px;background:var(--gold);opacity:.9}
 .frame::before{top:26px}.frame::after{bottom:26px}
 
-/* ---------- scene 1 : line-by-line quote ---------- */
-#s1{animation:s1life 30s linear both}
-@keyframes s1life{0%,48.5%{opacity:1}49.5%,100%{opacity:0}}
-.brand{position:absolute;top:78px;right:66px;font-size:30px;font-weight:700;
-  color:var(--gold);letter-spacing:2px;padding:10px 22px;
-  border:2px solid rgba(255,210,74,.7);border-radius:6px;
-  animation:brandOut .4s linear 3.6s both}
-@keyframes brandOut{0%{opacity:1}100%{opacity:0}}
-.quote{position:absolute;top:214px;left:0;width:1080px;padding:0 46px;text-align:center}
-.line{font-weight:900;line-height:1.16;letter-spacing:1px;white-space:nowrap;
+.line-tone{font-weight:900;line-height:1.16;letter-spacing:1px;white-space:nowrap;
   transform-origin:50% 50%}
-.l1{font-size:94px;color:var(--cream);-webkit-text-stroke:2px #1b0508;
+.t-white{color:var(--cream);-webkit-text-stroke:2px var(--quote-stroke);
   text-shadow:0 8px 0 rgba(0,0,0,.45)}
-.l2{font-size:126px;color:var(--gold);margin-top:12px;
-  -webkit-text-stroke:3px #3a0908;text-shadow:0 9px 0 rgba(0,0,0,.42)}
-.l3{font-size:112px;color:var(--gold);margin-top:10px;
-  -webkit-text-stroke:3px #3a0908;text-shadow:0 8px 0 rgba(0,0,0,.42)}
-.l4{font-size:132px;color:var(--hit);margin-top:14px;
-  -webkit-text-stroke:6px #fff8ea;
+.t-gold{color:var(--gold);-webkit-text-stroke:3px var(--quote-stroke);
+  text-shadow:0 9px 0 rgba(0,0,0,.42)}
+.t-hit{color:var(--hit);-webkit-text-stroke:6px var(--cream);
   text-shadow:0 10px 0 rgba(0,0,0,.45)}
-.l5{font-size:142px;color:var(--cyan);margin-top:16px;
-  -webkit-text-stroke:3px #08272b;text-shadow:0 10px 0 rgba(0,0,0,.42)}
-.l6,.l7{font-size:126px;color:var(--gold);margin-top:12px;
-  -webkit-text-stroke:7px var(--hit);text-shadow:0 10px 0 rgba(0,0,0,.42)}
+.t-cyan{color:var(--cyan);-webkit-text-stroke:3px var(--quote-stroke);
+  text-shadow:0 10px 0 rgba(0,0,0,.42)}
+.t-gold-hit{color:var(--gold);-webkit-text-stroke:7px var(--hit);
+  text-shadow:0 10px 0 rgba(0,0,0,.42)}
+.line-gap{margin-top:12px}
 .pop{opacity:0;animation:popIn .42s cubic-bezier(.18,.9,.32,1.35) both}
 @keyframes popIn{0%{opacity:0;transform:scale(.74) translateY(26px)}
                  100%{opacity:1;transform:scale(1) translateY(0)}}
-.d3{animation-delay:1.6s}.d4{animation-delay:3.1s}.d5{animation-delay:4.6s}
-.d6{animation-delay:6.1s}.d7{animation-delay:7.5s}
-.source{position:absolute;left:64px;right:64px;top:1440px;text-align:center;
-  opacity:0;animation:popIn .5s ease-out 9.1s both}
+.brand{position:absolute;top:78px;right:66px;font-size:30px;font-weight:700;
+  color:var(--gold);letter-spacing:2px;padding:10px 22px;
+  border:2px solid var(--gold);border-radius:6px;
+  animation:brandOut .4s linear 3.6s both}
+@keyframes brandOut{0%{opacity:1}100%{opacity:0}}
+.quote{position:absolute;top:214px;left:0;width:1080px;padding:0 46px;text-align:center}
+.source{position:absolute;left:64px;right:64px;top:1440px;text-align:center;opacity:0;
+  animation:popIn .5s ease-out both}
 .source .rule{width:220px;height:4px;background:var(--gold);margin:0 auto 26px}
 .source .date{font-size:40px;font-weight:700;color:var(--cream);letter-spacing:2px}
-.source .title{font-size:34px;font-weight:400;color:rgba(255,247,230,.9);margin-top:12px;line-height:1.5}
-.src-tag{position:absolute;left:64px;bottom:96px;font-size:26px;color:rgba(255,210,74,.78);letter-spacing:1px}
+.source .title{font-size:34px;font-weight:400;color:var(--cream);opacity:.9;margin-top:12px;line-height:1.5}
+.src-tag{position:absolute;left:64px;bottom:96px;font-size:26px;color:var(--gold);opacity:.78;letter-spacing:1px}
 
-/* ---------- scene 2 : simulated backend ---------- */
-#s2{opacity:0;animation:s2life 30s linear both}
-@keyframes s2life{0%,48%{opacity:0}49.5%,84.3%{opacity:1}85.8%,100%{opacity:0}}
 .card{position:absolute;left:54px;top:206px;width:972px;height:1360px;
   background:#fbfbfd;border:4px solid var(--gold);border-radius:16px;overflow:hidden}
-.c-head{height:132px;background:#8d1420;display:flex;align-items:center;justify-content:space-between;
+.c-head{height:132px;background:var(--sys-red);display:flex;align-items:center;justify-content:space-between;
   padding:0 36px;border-bottom:6px solid var(--gold)}
 .c-head .sys{font-size:44px;font-weight:900;color:var(--cream);letter-spacing:1px}
 .c-head .pill{font-size:24px;color:var(--gold);border:2px solid var(--gold);
   padding:8px 16px;border-radius:6px}
 .c-sub{height:74px;background:#f3efe9;padding:0 36px;display:flex;align-items:center;
   justify-content:space-between;font-size:28px;color:#5a5f6b;border-bottom:2px solid #e4e0da}
-.c-sub b{color:#8d1420}
+.c-sub b{color:var(--hit-ink)}
 .rows{padding:28px 30px}
 .row{height:256px;background:#fff;border:2px solid #e3e5ea;border-radius:10px;
   margin-bottom:22px;padding:24px 28px;position:relative;opacity:0;
   animation:popIn .38s ease-out both}
-.row.r1{animation-delay:15.5s}.row.r2{animation-delay:17.5s}.row.r3{animation-delay:19.5s}
-.row.hot{border:4px solid var(--hit);background:#fff8f5}
+.row.hot{border:4px solid var(--hit);background:var(--hit-soft-2)}
 .row .top{display:flex;align-items:baseline;justify-content:space-between}
-.row .who{font-size:42px;font-weight:900;color:var(--ink)}
+.row .who{font-size:42px;font-weight:900;color:#1e232c}
 .row .time{font-size:28px;color:#6b7280;font-weight:600}
 .row .rule{font-size:33px;font-weight:700;color:#2c313c;margin-top:16px;line-height:1.4}
 .row .rule em{font-style:normal;color:var(--hit)}
 .row .foot{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
-.row .cnt{font-size:30px;font-weight:700;color:#8d1420}
+.row .cnt{font-size:30px;font-weight:700;color:var(--hit-ink)}
 .row .risk{font-size:30px;font-weight:900;color:#fff;background:var(--hit);
   padding:8px 18px;border-radius:6px}
 .row .stamp{position:absolute;right:28px;top:78px;font-size:38px;font-weight:900;
   color:var(--gold);border:4px solid var(--gold);padding:6px 14px;border-radius:8px;
-  transform:rotate(-8deg);letter-spacing:4px;
-  opacity:0;animation:stampIn .3s ease-out 20.6s both}
-@keyframes stampIn{0%{opacity:0;transform:scale(1.7) rotate(-8deg)}100%{opacity:1;transform:scale(1) rotate(-8deg)}}
-.flow{margin:6px 30px 0;padding:22px 26px;background:#2a1115;border-radius:10px;
-  display:flex;align-items:center;justify-content:space-between;
-  opacity:0;animation:popIn .4s ease-out 21.6s both}
+  letter-spacing:4px;opacity:0;animation:stampIn .3s ease-out both}
+@keyframes stampIn{0%{opacity:0;transform:scale(1.7) rotate(-8deg)}
+                   100%{opacity:1;transform:scale(1) rotate(-8deg)}}
+.flow{margin:6px 30px 0;padding:22px 26px;background:var(--red-dark);border-radius:10px;
+  display:flex;align-items:center;justify-content:space-between;opacity:0;
+  animation:popIn .4s ease-out both}
 .flow .steps{font-size:30px;font-weight:700;color:var(--cream);letter-spacing:1px}
 .flow .steps span{color:var(--gold)}
 .flow .score{font-size:32px;font-weight:900;color:var(--gold)}
-.solid{position:absolute;left:64px;bottom:88px;font-size:24px;color:rgba(255,247,230,.85);line-height:1.6}
+.solid{position:absolute;left:64px;bottom:88px;font-size:24px;color:var(--cream);opacity:.85;line-height:1.6}
 .solid b{color:var(--gold)}
 
-/* ---------- scene 3 : final badge ---------- */
-#s3{opacity:0;animation:s3in .5s linear 25.6s both}
-@keyframes s3in{0%{opacity:0}100%{opacity:1}}
 .final{position:absolute;inset:0;display:flex;flex-direction:column;
   align-items:center;justify-content:center;text-align:center;padding:0 60px}
 .final .badge{font-size:54px;font-weight:700;color:var(--gold);letter-spacing:5px;
   padding:14px 38px;border:3px solid var(--gold);border-radius:8px}
 .final .name{font-size:98px;font-weight:900;color:var(--cream);margin-top:52px;
-  -webkit-text-stroke:2px #26070a;text-shadow:0 10px 0 rgba(0,0,0,.4)}
+  -webkit-text-stroke:2px var(--red-dark);text-shadow:0 10px 0 rgba(0,0,0,.4)}
 .final .line{font-size:52px;font-weight:700;color:var(--cyan);margin-top:34px}
-.final .cta{font-size:38px;font-weight:400;color:rgba(255,247,230,.86);margin-top:26px}
-.final .note{position:absolute;bottom:96px;font-size:25px;color:rgba(255,210,74,.8)}
+.final .cta{font-size:38px;font-weight:400;color:var(--cream);opacity:.86;margin-top:26px}
+.final .note{position:absolute;bottom:96px;font-size:25px;color:var(--gold);opacity:.8}
+
+#s1{animation:s1life 30.00s linear both}
+@keyframes s1life{0%,88.333%{opacity:1}89.333%,100%{opacity:0}}
+#s3{opacity:0;animation:s3in .5s linear 26.80s both}
+@keyframes s3in{0%{opacity:0}100%{opacity:1}}
 </style>
 </head>
-<body data-total="30.0">
+<body data-total="30.00">
 <div class="stage">
   <div class="bg"></div><div class="frame"></div>
 
   <div id="s1" class="stage">
-    <div class="brand">智策Ai纪检利器</div>
+    
     <div class="quote">
-      <div class="line l1">中纪委网站：</div>
-      <div class="line l2">人民群众</div>
-      <div class="line l3 pop d3">对近在眼前的</div>
-      <div class="line l4 pop d4">“蝇贪蚁腐”</div>
-      <div class="line l5 pop d5">深恶痛绝</div>
-      <div class="line l6 pop d6">迫切渴望</div>
-      <div class="line l7 pop d7">加以整治</div>
+      <div class="line-tone t-white" style="font-size:94px">中纪委网站：</div>
+      <div class="line-tone t-gold" style="font-size:126px">人民群众</div>
+<div class="line-tone t-gold line-gap pop" style="font-size:112px;animation-delay:2.20s">对近在眼前的</div>
+<div class="line-tone t-hit line-gap pop" style="font-size:132px;animation-delay:4.40s">“蝇贪蚁腐”</div>
+<div class="line-tone t-cyan line-gap pop" style="font-size:142px;animation-delay:6.60s">深恶痛绝</div>
+<div class="line-tone t-gold-hit line-gap pop" style="font-size:126px;animation-delay:8.80s">迫切渴望</div>
+<div class="line-tone t-gold-hit line-gap pop" style="font-size:126px;animation-delay:11.00s">加以整治</div>
     </div>
-    <div class="source">
-      <div class="rule"></div>
-      <div class="date">12月26日 中纪委网站发文</div>
-      <div class="title">《常态化整治群众身边不正之风和腐败问题》</div>
-    </div>
+    <div class="source" style="animation-delay:13.20s"><div class="rule"></div><div class="date">12月26日 中纪委网站发文</div><div class="title">《常态化整治群众身边不正之风和腐败问题》</div></div>
     <div class="src-tag">来源：中央纪委国家监委网站 · 原文摘录</div>
-  </div>
-
-  <div id="s2" class="stage">
-    <div class="card">
-      <div class="c-head"><div class="sys">智策Ai纪检系统 · 预警命中</div><div class="pill">模拟演示</div></div>
-      <div class="c-sub"><div>群众身边不正之风 · 民生资金规则比对</div><div><b>3 条命中</b></div></div>
-      <div class="rows">
-        <div class="row r1">
-          <div class="top"><div class="who">李**</div><div class="time">21:42 · 惠农补贴</div></div>
-          <div class="rule">补贴账户与亲属卡 <em>高频往来</em>，时序集中</div>
-          <div class="foot"><div class="cnt">命中 3 次 · 轨迹已固化</div><div class="risk">高危 96%</div></div>
-        </div>
-        <div class="row r2 hot">
-          <div class="top"><div class="who">王**</div><div class="time">14:36 · 医保基金</div></div>
-          <div class="rule">报销明细与就诊记录 <em>不符</em>，金额偏差异常</div>
-          <div class="foot"><div class="cnt">命中 2 笔 · 轨迹已固化</div><div class="risk">高危 94%</div></div>
-          <div class="stamp">命中</div>
-        </div>
-        <div class="row r3">
-          <div class="top"><div class="who">赵**</div><div class="time">09:18 · 校园餐采购</div></div>
-          <div class="rule">同源食材采购价 <em>高于均价 38%</em>，重复出现</div>
-          <div class="foot"><div class="cnt">命中 5 次 · 轨迹已固化</div><div class="risk">高危 97%</div></div>
-        </div>
-      </div>
-      <div class="flow"><div class="steps">预警命中 <span>›</span> 线索登记 <span>›</span> 核查中</div><div class="score">综合风险 96%</div></div>
-    </div>
-    <div class="solid"><b>模拟演示 · 非真实案例</b><br>画面为功能示意，非真实办案画面</div>
   </div>
 
   <div id="s3" class="stage">
     <div class="final">
-      <div class="badge">AI监督系列 · 政策金句</div>
-      <div class="name">智策Ai纪检利器</div>
-      <div class="line">把监督延伸到群众身边</div>
-      <div class="cta">收藏对照 · 让监督更早一步</div>
-      <div class="note">模拟演示 · 非真实案例</div>
+      <div class="badge">政策原文 · 收藏对照</div>
+      
+      <div class="line">让监督延伸到群众身边</div>
+      <div class="cta">收藏对照 · 原句出自中央纪委国家监委网站</div>
+      <div class="note">来源：中央纪委国家监委网站 · 原文摘录</div>
     </div>
   </div>
 </div>

@@ -2,8 +2,10 @@
 # -*- coding: utf-8 -*-
 """Template H (政策金句逐行出字款): config JSON -> standalone 9:16 HTML.
 
-首帧即「权威来源 + 第一行大字」可直接作封面；随后正文一行一行蹦出，
-补出处落款；再切一屏白底模拟后台把官方金句嫁接到智策Ai纪检系统；最后片尾徽章。
+默认 mode=quote_only（合规发布版）：首帧即「权威来源 + 第一行大字」可直接作封面；
+随后正文一行一行蹦出，补出处落款，满屏停留便于截图收藏，片尾为公益落款。
+**不放产品后台、不放首帧品牌角标、片尾不放品牌名**，避免权威政策与商业推广同框。
+旧 mode=with_backend 仅供非官方原文的纯功能演示，不得与政策/机关题材同框。
 全部为纯 CSS 动画，供 render_video.py 冻结逐帧截图。
 """
 import argparse
@@ -184,14 +186,18 @@ def render_rows(backend):
 
 
 def build_html(cfg, theme):
+    # quote_only（默认，合规发布版）：纯官方原文逐行出字，不放产品后台、不放品牌角标/品牌名。
+    # with_backend（旧版，仅限非官方原文的纯功能演示）：不得与机关/政策原文同框。
+    mode = cfg.get("mode", "quote_only")
+    quote_only = mode == "quote_only"
     total = float(cfg.get("total", 30.0))
-    q_out = float(cfg.get("quote_out", 14.55))
+    q_out = float(cfg.get("quote_out", 26.5 if quote_only else 14.55))
     q_gone = q_out + 0.30
     b_in = float(cfg.get("backend_in", 14.4))
     b_full = b_in + 0.45
     b_out = float(cfg.get("backend_out", 25.3))
     b_gone = b_out + 0.50
-    f_in = float(cfg.get("final_in", 25.6))
+    f_in = float(cfg.get("final_in", 26.8 if quote_only else 25.6))
 
     # 单条百分比关键帧控制场景显隐；绝不在同一元素叠两条带 both 的动画
     life = "\n".join([
@@ -199,7 +205,7 @@ def build_html(cfg, theme):
         "@keyframes s1life{0%%,%.3f%%{opacity:1}%.3f%%,100%%{opacity:0}}"
         % (pct(q_out, total), pct(q_gone, total)),
     ])
-    backend = cfg.get("backend")
+    backend = None if quote_only else cfg.get("backend")
     if backend:
         life += "\n" + "\n".join([
             "#s2{opacity:0;animation:s2life %.2fs linear both}" % total,
@@ -256,6 +262,15 @@ def build_html(cfg, theme):
         )
 
     fin = cfg.get("final", {})
+    brand_html = "" if quote_only else (
+        ('<div class="brand">%s</div>' % html.escape(cfg["brand"])) if cfg.get("brand") else ""
+    )
+    fin_name = "" if quote_only else html.escape(fin.get("name", cfg.get("brand", "")))
+    name_html = ('<div class="name">%s</div>' % fin_name) if fin_name else ""
+    fin_badge = html.escape(fin.get("badge", "政策原文 · 收藏对照" if quote_only else "AI监督系列 · 政策金句"))
+    fin_line = html.escape(fin.get("line", ""))
+    fin_cta = html.escape(fin.get("cta", ""))
+    fin_note = html.escape(fin.get("note", cfg.get("source_foot", "官方公开原文摘录")))
     doc = """<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -285,7 +300,7 @@ def build_html(cfg, theme):
   <div id="s3" class="stage">
     <div class="final">
       <div class="badge">%s</div>
-      <div class="name">%s</div>
+      %s
       <div class="line">%s</div>
       <div class="cta">%s</div>
       <div class="note">%s</div>
@@ -299,18 +314,18 @@ def build_html(cfg, theme):
         CYAN_BY_THEME.get(theme, CYAN_BY_THEME["crimson"]),
         STROKE_BY_THEME.get(theme, STROKE_BY_THEME["crimson"]),
         CSS, life, total,
-        ('<div class="brand">%s</div>' % html.escape(cfg["brand"])) if cfg.get("brand") else "",
+        brand_html,
         int(cfg.get("source_size", 94)),
         html.escape(cfg.get("source_line", "中纪委网站：")),
         lines_html,
         src,
         html.escape(cfg.get("source_foot", "")),
         s2,
-        html.escape(fin.get("badge", "AI监督系列 · 政策金句")),
-        html.escape(fin.get("name", cfg.get("brand", ""))),
-        html.escape(fin.get("line", "")),
-        html.escape(fin.get("cta", "")),
-        html.escape(fin.get("note", "模拟演示 · 非真实案例")),
+        fin_badge,
+        name_html,
+        fin_line,
+        fin_cta,
+        fin_note,
     )
     return apply_theme(doc, theme)
 
@@ -329,7 +344,13 @@ def write_caption(cfg, html_path):
     parts.append("## 话题标签\n%s\n" % tags)
     parts.append("## 可直接粘贴正文\n%s\n%s\n" % (post.get("title", ""), tags))
     if cfg.get("source_title"):
-        parts.append("## 合规备注\n- 大字摘录自官方公开原文，画面已标注来源与日期。\n- 末屏后台为功能示意，数据均为模拟，常驻「模拟演示 · 非真实案例」标注。\n")
+        quote_only = cfg.get("mode", "quote_only") == "quote_only"
+        note = ("## 合规备注\n- 大字逐字摘录自官方公开原文，画面已标注来源、日期与原文标题。\n"
+                "- 合规发布版：不放产品后台、不放品牌角标，避免权威政策与商业推广同框；产品演示请另发独立视频。\n"
+                "- 不用于商业合作/互选/直播时政内容。\n") if quote_only else (
+                "## 合规备注\n- 末屏后台为功能示意，数据均为模拟，常驻「模拟演示 · 非真实案例」标注。\n"
+                "- 仅限非官方原文/非机关题材的功能演示，不得与政策原文同框。\n")
+        parts.append(note)
     out.write_text("\n".join(parts), encoding="utf-8")
     return out
 
