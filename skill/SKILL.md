@@ -18,6 +18,15 @@ Produce a next-episode WeChat Channels short video for 智策Ai联合研发人�
 - When the user wants to revisit the account's positioning, audience, or past performance.
 - When the user wants the simple "一行一行字出来" policy-quote / 政策金句 format (Template H).
 
+## 受众画像硬约束（2026-12-29 23:59 视频号后台实测，12171 关注者，用户截图确认）
+
+详见 `references/account-and-research.md`「关注者画像」。所有选题、文案、字号、配色必须服从：
+
+- **性别/年龄**：男 79.64%；40–49 岁 40.44%、50 岁以上 30.80%（40+ 合计 71.24%，30+ 合计 94.21%）。核心受众是中年男性体制内纪检/基层干部/国企合规人员 → **坚持「点名岗位＋别碰红线＋碰了留痕」的警示震慑语气，禁年轻化网络梗、禁名词科普、禁鸡汤**。
+- **设备**：安卓 63.50%、iOS 23.38%、未知 13.12%，且受众偏年长 → **首帧与正文大字、高对比、每屏 ≤4–6 行、每行 ≤12 字；避免细描边小字、避免依赖 iOS 专属字体/动效**；模板 H 政策金句款 126–142px、拆条款 110–120px 已按此校准。
+- **地域**：中国（含港澳台）12074、海外 97；TOP5 广东 10.19% / 山东 8.08% / 江苏 7.36% / 北京 6.85% / 河南 5.34%（前五合计约 37.82%），全国分散 → **不用福州/福建本地梗、不写单一省份专属案例**，用全国通用政策与基层监督场景；真实案例地域泛化为「某省某市」。
+- **传播**：适合「工作群／同志间提醒」，保留温和泛化分享引导「收藏对照／欢迎分享给身边做纪检、搞合规的同志」，不点名具体个人。
+
 ## Core workflow
 
 1. Read `references/account-and-research.md` before proposing anything. Treat the account profile, audience, and performance findings there as the source of truth unless the user supplies newer data.
